@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useTheme } from "next-themes";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { mainNav } from "@/data/navigation";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => setMounted(true), []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-lg">
@@ -31,7 +36,18 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
-          <ButtonLink href="/contact" size="sm" className="ml-3">
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-accent"
+            aria-label="Toggle dark mode"
+          >
+            {mounted ? (
+              theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
+          <ButtonLink href="/contact" size="sm" className="ml-2">
             Get in Touch
           </ButtonLink>
         </div>
@@ -60,8 +76,19 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <div className="pt-2">
-              <ButtonLink href="/contact" size="sm" className="w-full" onClick={() => setMobileOpen(false)}>
+            <div className="pt-2 flex items-center gap-2">
+              <button
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="p-2.5 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-accent border border-border"
+                aria-label="Toggle dark mode"
+              >
+                {mounted ? (
+                  theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+              </button>
+              <ButtonLink href="/contact" size="sm" className="flex-1" onClick={() => setMobileOpen(false)}>
                 Get in Touch
               </ButtonLink>
             </div>

@@ -219,9 +219,9 @@ export function CRMDemo() {
         </Button>
       </div>
 
-      <div className="flex gap-6 overflow-x-auto pb-4">
+      <div className="overflow-x-auto pb-4 -mx-6 px-6 sm:-mx-8 sm:px-8">
         {/* Pipeline columns */}
-        <div className="flex gap-3 min-w-0 flex-1">
+        <div className="flex gap-3 min-w-[900px]">
           {stages.map((stage) => {
             const config = stageConfig[stage];
             const stageLeads = filtered.filter((l) => l.stage === stage);
@@ -326,7 +326,7 @@ export function CRMDemo() {
                 <p className="text-sm">{selectedLead.notes}</p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground">Move to:</span>
                 {stages
                   .filter((s) => s !== selectedLead.stage)

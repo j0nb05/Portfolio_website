@@ -149,6 +149,50 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
   },
 };
 
+/* Industry-specific aesthetic overrides applied on top of theme styles */
+const industryStylesMap: Record<IndustryContext, Partial<ThemeStyleOverrides>> = {
+  trades: {
+    "--primary": "oklch(0.55 0.15 45)",       // warm amber/orange — tools, safety, construction
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--ring": "oklch(0.55 0.15 45)",
+    "--chart-1": "oklch(0.60 0.14 45)",
+    "--chart-2": "oklch(0.55 0.10 80)",
+    "--radius": "0.5rem",                      // sturdy, squared-off corners
+  },
+  restaurant: {
+    "--primary": "oklch(0.48 0.18 15)",        // rich burgundy/wine
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--ring": "oklch(0.48 0.18 15)",
+    "--chart-1": "oklch(0.55 0.16 15)",
+    "--chart-2": "oklch(0.60 0.12 50)",
+    "--radius": "0.875rem",                    // soft, inviting curves
+  },
+  health: {
+    "--primary": "oklch(0.55 0.12 170)",       // calming teal/green
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--ring": "oklch(0.55 0.12 170)",
+    "--chart-1": "oklch(0.60 0.10 170)",
+    "--chart-2": "oklch(0.62 0.08 200)",
+    "--radius": "1rem",                        // very rounded, gentle/soothing
+  },
+  retail: {
+    "--primary": "oklch(0.55 0.18 300)",       // modern purple/magenta
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--ring": "oklch(0.55 0.18 300)",
+    "--chart-1": "oklch(0.60 0.16 300)",
+    "--chart-2": "oklch(0.58 0.12 340)",
+    "--radius": "0.75rem",                     // balanced/trendy
+  },
+  professional: {
+    "--primary": "oklch(0.42 0.08 240)",       // deep navy blue — trust, authority
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--ring": "oklch(0.42 0.08 240)",
+    "--chart-1": "oklch(0.50 0.08 240)",
+    "--chart-2": "oklch(0.55 0.06 200)",
+    "--radius": "0.375rem",                    // sharp, professional corners
+  },
+};
+
 const themeStylesMap: Record<DemoTheme, ThemeStyleOverrides> = {
   modern: {
     "--primary": "oklch(0.52 0.12 240)",
@@ -217,7 +261,11 @@ export function DemoThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<DemoTheme>("modern");
   const [industry, setIndustry] = useState<IndustryContext>("trades");
 
-  const styles = themeStylesMap[theme];
+  // Merge: base theme + industry-specific overrides
+  const styles = {
+    ...themeStylesMap[theme],
+    ...industryStylesMap[industry],
+  };
 
   return (
     <DemoThemeContext.Provider

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent } from "@/components/ui/card";
 import { services } from "@/data/services";
+import { ServiceJsonLd } from "@/components/seo/ServiceJsonLd";
 import { createMetadata } from "@/lib/seo";
 import { getIcon } from "@/lib/icons";
 
@@ -39,6 +40,7 @@ export default async function ServiceDetailPage({
 
   return (
     <>
+      <ServiceJsonLd service={service} />
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Link

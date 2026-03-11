@@ -204,7 +204,8 @@ export function InventoryDemo() {
 
       {/* Items table */}
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
+          <div className="min-w-[640px]">
           <div className="grid grid-cols-12 gap-2 p-3 text-xs text-muted-foreground font-medium border-b">
             <div className="col-span-4">{config.itemLabel}</div>
             <div className="col-span-2">Category</div>
@@ -288,6 +289,7 @@ export function InventoryDemo() {
               );
             })
           )}
+          </div>
         </CardContent>
       </Card>
 
