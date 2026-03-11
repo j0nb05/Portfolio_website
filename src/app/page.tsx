@@ -1,65 +1,287 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Calendar, FileText, BarChart3, Users, Receipt, MessageSquare } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card, CardContent } from "@/components/ui/card";
+import { services } from "@/data/services";
+import { industries } from "@/data/industries";
+import { getIcon } from "@/lib/icons";
 
-export default function Home() {
+const demos = [
+  {
+    slug: "booking",
+    title: "Booking Scheduler",
+    description: "Let customers book appointments, service calls, or reservations online — 24/7.",
+    icon: Calendar,
+    color: "text-chart-1",
+    bg: "bg-chart-1/10",
+  },
+  {
+    slug: "contact-form",
+    title: "Contact Forms",
+    description: "Beautiful, configurable intake forms with validation and instant notifications.",
+    icon: MessageSquare,
+    color: "text-chart-2",
+    bg: "bg-chart-2/10",
+  },
+  {
+    slug: "quote-builder",
+    title: "Quote Builder",
+    description: "Interactive quote generator that gives customers instant estimates.",
+    icon: FileText,
+    color: "text-chart-3",
+    bg: "bg-chart-3/10",
+  },
+  {
+    slug: "dashboard",
+    title: "Analytics Dashboard",
+    description: "Track your business metrics — leads, bookings, revenue — all in one place.",
+    icon: BarChart3,
+    color: "text-chart-4",
+    bg: "bg-chart-4/10",
+  },
+  {
+    slug: "customer-portal",
+    title: "Customer Portal",
+    description: "Give your customers a self-service hub for appointments, invoices, and messages.",
+    icon: Users,
+    color: "text-chart-5",
+    bg: "bg-chart-5/10",
+  },
+  {
+    slug: "invoice",
+    title: "Invoice System",
+    description: "Create, send, and track professional invoices with automatic calculations.",
+    icon: Receipt,
+    color: "text-chart-1",
+    bg: "bg-chart-1/10",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10" />
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-28 lg:py-36">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-6">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              </span>
+              Based in Vancouver, BC
+            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
+              Custom Web Solutions for{" "}
+              <span className="text-primary">Small Businesses</span>
+            </h1>
+            <p className="mt-6 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl">
+              Booking systems, customer portals, dashboards, and more — built
+              exactly the way your business needs them. Affordable, modern, and
+              tailored to you.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <ButtonLink href="/demos" size="lg" className="text-base">
+                  See What I Can Build
+                  <ArrowRight className="ml-2 h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/contact" size="lg" variant="outline" className="text-base">
+                Book a Free Consultation
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Problem / Solution Strip */}
+      <section className="border-y border-border/50 bg-muted/30">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                problem: "Still using spreadsheets to manage appointments?",
+                solution: "Online booking that works while you're on the job.",
+                link: "/demos/booking",
+              },
+              {
+                problem: "Losing leads because customers can't reach you?",
+                solution: "Smart contact forms that capture every inquiry.",
+                link: "/demos/contact-form",
+              },
+              {
+                problem: "Spending evenings writing quotes by hand?",
+                solution: "Instant quote builder your customers can use online.",
+                link: "/demos/quote-builder",
+              },
+            ].map((item) => (
+              <Link
+                key={item.link}
+                href={item.link}
+                className="group rounded-xl border border-border/50 bg-background p-6 hover:border-primary/30 hover:shadow-sm transition-all"
+              >
+                <p className="text-sm font-medium text-muted-foreground">
+                  {item.problem}
+                </p>
+                <p className="mt-2 font-semibold group-hover:text-primary transition-colors">
+                  {item.solution}
+                </p>
+                <span className="mt-3 inline-flex items-center text-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                  Try the demo <ArrowRight className="ml-1 h-3 w-3" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Demo Showcase */}
+      <section className="py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+              Try It Before You Buy It
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+              Interactive demos of the tools I build. Click any card to try a
+              fully working example — then imagine it customized for your
+              business.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {demos.map((demo) => {
+              const Icon = demo.icon;
+              return (
+                <Link key={demo.slug} href={`/demos/${demo.slug}`}>
+                  <Card className="group h-full hover:border-primary/30 hover:shadow-md transition-all cursor-pointer">
+                    <CardContent className="p-6">
+                      <div
+                        className={`inline-flex items-center justify-center w-10 h-10 rounded-lg ${demo.bg} mb-4`}
+                      >
+                        <Icon className={`h-5 w-5 ${demo.color}`} />
+                      </div>
+                      <h3 className="font-semibold group-hover:text-primary transition-colors">
+                        {demo.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                        {demo.description}
+                      </p>
+                      <span className="mt-4 inline-flex items-center text-sm font-medium text-primary">
+                        Try Demo
+                        <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Services Overview */}
+      <section className="py-16 sm:py-24 bg-muted/30 border-y border-border/50">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+              What I Do
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+              From simple websites to full business platforms — everything your
+              small business needs to thrive online.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {services.map((service) => {
+              const Icon = getIcon(service.icon);
+              return (
+                <Link key={service.slug} href={`/services/${service.slug}`}>
+                  <Card className="group h-full hover:border-primary/30 hover:shadow-md transition-all cursor-pointer">
+                    <CardContent className="p-6">
+                      <Icon className="h-6 w-6 text-primary mb-3" />
+                      <h3 className="text-lg font-semibold group-hover:text-primary transition-colors">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                        {service.description}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="text-center mt-8">
+            <ButtonLink href="/services" variant="outline">
+                View All Services <ArrowRight className="ml-2 h-4 w-4" />
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+
+      {/* Industries */}
+      <section className="py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+              Solutions for Your Industry
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+              Every business is different. I build solutions tailored to how your
+              industry actually works.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {industries.map((industry) => {
+              const Icon = getIcon(industry.icon);
+              return (
+                <Link key={industry.slug} href={`/industries/${industry.slug}`}>
+                  <Card className="group h-full hover:border-primary/30 hover:shadow-sm transition-all cursor-pointer text-center">
+                    <CardContent className="p-5">
+                      <Icon className="h-8 w-8 text-primary mx-auto mb-3" />
+                      <h3 className="text-sm font-semibold group-hover:text-primary transition-colors">
+                        {industry.title}
+                      </h3>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 sm:py-24 bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            Ready to Modernize Your Business?
+          </h2>
+          <p className="mt-4 text-lg opacity-90 max-w-2xl mx-auto">
+            Book a free 30-minute consultation. We&apos;ll discuss your needs, I&apos;ll
+            show you what&apos;s possible, and you&apos;ll get a clear plan with honest
+            pricing.
           </p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+            <ButtonLink
+              href="/contact"
+              size="lg"
+              variant="secondary"
+              className="text-base"
+            >
+              Book a Free Consultation
+            </ButtonLink>
+            <ButtonLink
+              href="/demos"
+              size="lg"
+              variant="outline"
+              className="text-base border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
+            >
+              Explore Demos First
+            </ButtonLink>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </>
   );
 }
