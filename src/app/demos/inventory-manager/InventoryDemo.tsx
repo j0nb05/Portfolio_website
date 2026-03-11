@@ -30,40 +30,12 @@ interface InventoryItem {
   unit: string;
 }
 
-function getIndustryConfig(businessType: string) {
-  if (businessType.includes("Restaurant")) {
-    return {
-      itemLabel: "Menu Item",
-      categories: ["Appetizers", "Mains", "Desserts", "Drinks", "Sides"],
-      unit: "portions",
-    };
-  }
-  if (businessType.includes("Retail")) {
-    return {
-      itemLabel: "Product",
-      categories: ["Clothing", "Accessories", "Home", "Gifts", "Sale"],
-      unit: "units",
-    };
-  }
-  if (businessType.includes("Trades")) {
-    return {
-      itemLabel: "Part/Supply",
-      categories: ["Pipes & Fittings", "Tools", "Fixtures", "Consumables", "Safety"],
-      unit: "units",
-    };
-  }
-  if (businessType.includes("Health")) {
-    return {
-      itemLabel: "Product/Supply",
-      categories: ["Supplements", "Equipment", "Consumables", "Retail", "Rentals"],
-      unit: "units",
-    };
-  }
-  return {
-    itemLabel: "Item",
-    categories: ["Office Supplies", "Tech", "Furniture", "Marketing", "Misc"],
-    unit: "units",
-  };
+function getItemLabel(businessType: string): string {
+  if (businessType.includes("Restaurant")) return "Menu Item";
+  if (businessType.includes("Retail")) return "Product";
+  if (businessType.includes("Trades")) return "Part/Supply";
+  if (businessType.includes("Health")) return "Product/Supply";
+  return "Item";
 }
 
 function getMockItems(
@@ -85,17 +57,16 @@ function getMockItems(
 
 export function InventoryDemo() {
   const { labels } = useDemoTheme();
-  const config = getIndustryConfig(labels.businessType);
+  const itemLabel = getItemLabel(labels.businessType);
   const [items, setItems] = useState<InventoryItem[]>(() =>
-    getMockItems(labels.services, config.categories, config.unit)
+    getMockItems(labels.services, labels.inventoryCategories, labels.inventoryUnit)
   );
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   useEffect(() => {
-    const c = getIndustryConfig(labels.businessType);
-    setItems(getMockItems(labels.services, c.categories, c.unit));
+    setItems(getMockItems(labels.services, labels.inventoryCategories, labels.inventoryUnit));
     setFilterCategory(null);
     setEditingId(null);
   }, [labels]);
@@ -136,7 +107,7 @@ export function InventoryDemo() {
         <div className="p-3 rounded-lg border bg-card">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
             <Package className="h-3.5 w-3.5" />
-            Total {config.unit}
+            Total {labels.inventoryUnit}
           </div>
           <p className="text-xl font-bold">{totalItems.toLocaleString()}</p>
         </div>
@@ -170,7 +141,7 @@ export function InventoryDemo() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${config.itemLabel.toLowerCase()}s...`}
+            placeholder={`Search ${itemLabel.toLowerCase()}s...`}
             className="pl-9"
           />
         </div>
@@ -207,7 +178,7 @@ export function InventoryDemo() {
         <CardContent className="p-0 overflow-x-auto">
           <div className="min-w-[640px]">
           <div className="grid grid-cols-12 gap-2 p-3 text-xs text-muted-foreground font-medium border-b">
-            <div className="col-span-4">{config.itemLabel}</div>
+            <div className="col-span-4">{itemLabel}</div>
             <div className="col-span-2">Category</div>
             <div className="col-span-1 text-right">Price</div>
             <div className="col-span-2 text-center">Stock</div>
@@ -309,7 +280,7 @@ export function InventoryDemo() {
                   {" — "}
                   {i.stock === 0
                     ? "Out of stock! Reorder immediately."
-                    : `Only ${i.stock} ${config.unit} left (threshold: ${i.lowStockThreshold})`}
+                    : `Only ${i.stock} ${labels.inventoryUnit} left (threshold: ${i.lowStockThreshold})`}
                 </p>
               ))}
           </div>

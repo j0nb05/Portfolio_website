@@ -24,8 +24,6 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
 
-type TemplateKey = "newsletter" | "promotion" | "announcement" | "followup";
-
 interface PastCampaign {
   id: number;
   name: string;
@@ -38,17 +36,18 @@ interface PastCampaign {
   unsubscribes: number;
 }
 
-const templates: { key: TemplateKey; label: string; icon: typeof Mail }[] = [
-  { key: "newsletter", label: "Monthly Newsletter", icon: Mail },
-  { key: "promotion", label: "Special Promotion", icon: TrendingUp },
-  { key: "announcement", label: "New Service Announcement", icon: Plus },
-  { key: "followup", label: "Thank You / Follow-up", icon: CheckCircle2 },
-];
+const templateIcons = [Mail, TrendingUp, Plus, CheckCircle2];
 
-const pastCampaigns: PastCampaign[] = [
+const pastCampaignData: {
+  dateSent: string;
+  recipients: number;
+  openRate: number;
+  clickRate: number;
+  opensOverTime: { label: string; value: number }[];
+  topLinks: { url: string; clicks: number }[];
+  unsubscribes: number;
+}[] = [
   {
-    id: 1,
-    name: "February Newsletter",
     dateSent: "Feb 1, 2026",
     recipients: 812,
     openRate: 36.2,
@@ -68,8 +67,6 @@ const pastCampaigns: PastCampaign[] = [
     unsubscribes: 3,
   },
   {
-    id: 2,
-    name: "Valentine's Day Promo",
     dateSent: "Feb 10, 2026",
     recipients: 847,
     openRate: 41.5,
@@ -89,8 +86,6 @@ const pastCampaigns: PastCampaign[] = [
     unsubscribes: 5,
   },
   {
-    id: 3,
-    name: "New Service Launch",
     dateSent: "Feb 20, 2026",
     recipients: 830,
     openRate: 29.8,
@@ -109,8 +104,6 @@ const pastCampaigns: PastCampaign[] = [
     unsubscribes: 2,
   },
   {
-    id: 4,
-    name: "March Newsletter",
     dateSent: "Mar 1, 2026",
     recipients: 847,
     openRate: 33.1,
@@ -131,56 +124,39 @@ const pastCampaigns: PastCampaign[] = [
   },
 ];
 
-function getTemplateContent(
-  key: TemplateKey,
-  businessName: string,
-  serviceName: string
-) {
-  switch (key) {
-    case "newsletter":
-      return {
-        heroText: "Your Monthly Update",
-        body: `Here's what's been happening at ${businessName} this month. We've been busy serving our community and have some exciting updates to share with you.`,
-        cta: "Read More",
-      };
-    case "promotion":
-      return {
-        heroText: "Exclusive Offer Inside",
-        body: `For a limited time, enjoy 20% off ${serviceName} at ${businessName}. This is our way of saying thank you for being a valued subscriber.`,
-        cta: "Claim Your Discount",
-      };
-    case "announcement":
-      return {
-        heroText: "Something New is Here",
-        body: `We're thrilled to announce a brand new addition to our offerings at ${businessName}. Come experience ${serviceName} and see what all the buzz is about.`,
-        cta: "Learn More",
-      };
-    case "followup":
-      return {
-        heroText: "Thank You!",
-        body: `We truly appreciate your recent visit to ${businessName}. Your satisfaction means the world to us. We'd love to hear about your experience.`,
-        cta: "Leave a Review",
-      };
-  }
-}
-
 export function EmailMarketingDemo() {
   const { labels } = useDemoTheme();
 
+  const templates = labels.emailTemplates.map((t, i) => ({
+    key: i,
+    label: t.name,
+    subject: t.subject,
+    previewText: t.previewText,
+    icon: templateIcons[i % templateIcons.length],
+  }));
+
+  const pastCampaigns: PastCampaign[] = pastCampaignData
+    .slice(0, Math.max(templates.length, pastCampaignData.length))
+    .map((data, i) => ({
+      ...data,
+      id: i + 1,
+      name: templates[i % templates.length]?.label ?? `Campaign ${i + 1}`,
+    }));
+
   const [subject, setSubject] = useState("");
-  const [selectedTemplate, setSelectedTemplate] =
-    useState<TemplateKey | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [selectedCampaign, setSelectedCampaign] =
     useState<PastCampaign | null>(null);
 
-  const templateContent = selectedTemplate
-    ? getTemplateContent(
-        selectedTemplate,
-        labels.tagline,
-        labels.services[0]?.name || "our service"
-      )
+  const selectedTpl = selectedTemplate !== null ? templates[selectedTemplate] : null;
+  const templateContent = selectedTpl
+    ? {
+        heroText: selectedTpl.subject,
+        body: selectedTpl.previewText,
+        cta: "Learn More",
+      }
     : null;
 
   function handleSend() {
@@ -259,13 +235,13 @@ export function EmailMarketingDemo() {
                     <div className="space-y-2">
                       <Label>Choose a Template</Label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {templates.map((t) => {
+                        {templates.map((t, idx) => {
                           const Icon = t.icon;
-                          const isSelected = selectedTemplate === t.key;
+                          const isSelected = selectedTemplate === idx;
                           return (
                             <button
-                              key={t.key}
-                              onClick={() => setSelectedTemplate(t.key)}
+                              key={idx}
+                              onClick={() => setSelectedTemplate(idx)}
                               className={`flex items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors ${
                                 isSelected
                                   ? "border-primary bg-primary/5 ring-1 ring-primary"
@@ -310,7 +286,7 @@ export function EmailMarketingDemo() {
                     <Button
                       onClick={handleSend}
                       disabled={
-                        !subject.trim() || !selectedTemplate || sending
+                        !subject.trim() || selectedTemplate === null || sending
                       }
                       className="w-full"
                     >

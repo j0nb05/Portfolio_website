@@ -35,11 +35,13 @@ function getMockAppointments(labels: { services: { name: string }[] }): Appointm
   ];
 }
 
-const mockInvoices = [
-  { id: "INV-1042", amount: 350.0, date: "Mar 1, 2026", status: "paid" as const },
-  { id: "INV-1038", amount: 200.0, date: "Feb 15, 2026", status: "paid" as const },
-  { id: "INV-1045", amount: 500.0, date: "Mar 10, 2026", status: "pending" as const },
-];
+function getMockInvoices(services: { name: string; price: number }[]) {
+  return [
+    { id: "INV-1042", amount: services[0]?.price ?? 350, date: "Mar 1, 2026", status: "paid" as const },
+    { id: "INV-1038", amount: services[1]?.price ?? 200, date: "Feb 15, 2026", status: "paid" as const },
+    { id: "INV-1045", amount: services[2]?.price ?? 500, date: "Mar 10, 2026", status: "pending" as const },
+  ];
+}
 
 function getMockMessages(labels: { appointment: string; businessType: string; services: { name: string }[] }) {
   return [
@@ -51,8 +53,10 @@ function getMockMessages(labels: { appointment: string; businessType: string; se
 
 export function CustomerPortalDemo() {
   const { labels } = useDemoTheme();
+  const portalUser = labels.recentCustomers[0] ?? { name: "Customer", email: "customer@example.com", phone: "(604) 555-0000" };
   const [loggedIn, setLoggedIn] = useState(false);
   const [appointments, setAppointments] = useState<Appointment[]>(() => getMockAppointments(labels));
+  const invoices = useMemo(() => getMockInvoices(labels.services), [labels.services]);
   const messages = useMemo(() => getMockMessages(labels), [labels]);
 
   useEffect(() => {
@@ -80,7 +84,7 @@ export function CustomerPortalDemo() {
               <div className="space-y-2">
                 <Input
                   placeholder="Email"
-                  defaultValue="sarah@example.com"
+                  defaultValue={portalUser.email}
                 />
               </div>
               <div className="space-y-2">
@@ -116,7 +120,7 @@ export function CustomerPortalDemo() {
       {/* Portal header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold">Welcome back, Sarah</h2>
+          <h2 className="text-lg font-semibold">Welcome back, {portalUser.name.split(" ")[0]}</h2>
           <p className="text-sm text-muted-foreground">
             {labels.businessType} — {labels.customer} Portal
           </p>
@@ -199,7 +203,7 @@ export function CustomerPortalDemo() {
 
         <TabsContent value="invoices">
           <div className="space-y-3">
-            {mockInvoices.map((inv) => (
+            {invoices.map((inv) => (
               <Card key={inv.id}>
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
@@ -226,6 +230,9 @@ export function CustomerPortalDemo() {
                 </CardContent>
               </Card>
             ))}
+            <p className="text-xs text-muted-foreground mt-2">
+              Payment terms: {labels.paymentTerms}
+            </p>
           </div>
         </TabsContent>
 
@@ -264,15 +271,15 @@ export function CustomerPortalDemo() {
             <CardContent className="p-6 space-y-4 max-w-md">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Name</label>
-                <Input defaultValue="Sarah Chen" />
+                <Input defaultValue={portalUser.name} />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Email</label>
-                <Input defaultValue="sarah@example.com" />
+                <Input defaultValue={portalUser.email} />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Phone</label>
-                <Input defaultValue="(604) 555-8901" />
+                <Input defaultValue={portalUser.phone} />
               </div>
               <Button size="sm">Save Changes</Button>
             </CardContent>

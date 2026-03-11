@@ -19,22 +19,6 @@ import { Badge } from "@/components/ui/badge";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
 import { PaymentFlow } from "../_components/PaymentFlow";
 
-const timeSlots = [
-  "9:00 AM",
-  "9:30 AM",
-  "10:00 AM",
-  "10:30 AM",
-  "11:00 AM",
-  "11:30 AM",
-  "1:00 PM",
-  "1:30 PM",
-  "2:00 PM",
-  "2:30 PM",
-  "3:00 PM",
-  "3:30 PM",
-  "4:00 PM",
-  "4:30 PM",
-];
 
 interface Booking {
   date: Date;
@@ -116,16 +100,16 @@ export function BookingDemo() {
     return service?.price ?? 0;
   }, [selectedService, labels.services]);
 
-  const depositAmount = selectedServicePrice * 0.5;
+  const depositAmount = selectedServicePrice * (labels.depositPercent / 100);
 
   if (step === "confirmed") {
-    if (showPaymentFlow && !depositPaid) {
+    if (labels.depositPercent > 0 && showPaymentFlow && !depositPaid) {
       return (
         <div className="p-6 sm:p-8">
           <div className="max-w-md mx-auto">
             <PaymentFlow
               amount={depositAmount}
-              description={`50% deposit for ${selectedService}`}
+              description={`${labels.depositPercent}% deposit for ${selectedService}`}
               buttonLabel="Pay Deposit"
               onSuccess={() => {
                 setDepositPaid(true);
@@ -182,15 +166,19 @@ export function BookingDemo() {
                   </span>
                 </div>
               )}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Payment Terms</span>
+                <span className="font-medium">{labels.paymentTerms}</span>
+              </div>
             </CardContent>
           </Card>
           <div className="flex flex-col gap-3 mt-6">
-            {!depositPaid && depositAmount > 0 && (
+            {!depositPaid && labels.depositPercent > 0 && depositAmount > 0 && (
               <Button onClick={() => setShowPaymentFlow(true)}>
                 Pay Deposit (${depositAmount.toFixed(2)})
               </Button>
             )}
-            <Button onClick={handleReset} variant={depositPaid || depositAmount <= 0 ? "default" : "outline"}>
+            <Button onClick={handleReset} variant={depositPaid || labels.depositPercent === 0 || depositAmount <= 0 ? "default" : "outline"}>
               Book Another {labels.appointment}
             </Button>
           </div>
@@ -349,7 +337,7 @@ export function BookingDemo() {
                 {format(selectedDate, "EEEE, MMMM d")}
               </h3>
               <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-                {timeSlots.map((slot) => {
+                {labels.timeSlots.map((slot) => {
                   const isBooked = bookedSlots.has(slot);
                   const isSelected = selectedTime === slot;
                   return (
@@ -403,6 +391,11 @@ export function BookingDemo() {
                 </div>
               </button>
             ))}
+          </div>
+
+          <div className="mt-4 p-3 rounded-lg bg-muted/30 border border-border/50">
+            <h3 className="font-semibold text-sm mb-1">Business Hours</h3>
+            <p className="text-sm text-muted-foreground">{labels.businessHours}</p>
           </div>
 
           {/* Summary */}

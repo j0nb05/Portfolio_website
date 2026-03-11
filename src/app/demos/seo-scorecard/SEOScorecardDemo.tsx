@@ -149,9 +149,43 @@ function statusBadge(status: CheckStatus) {
 /*  Build audit data from labels                                       */
 /* ------------------------------------------------------------------ */
 
-function buildCategories(businessName: string, businessType: string): Category[] {
+interface BuildCategoriesOptions {
+  businessName: string;
+  businessType: string;
+  seoDirectories: string[];
+  businessHours: string;
+  reviewPlatforms: { name: string; url: string }[];
+}
+
+function buildCategories({ businessName, businessType, seoDirectories, businessHours, reviewPlatforms }: BuildCategoriesOptions): Category[] {
   const photoCount = Math.floor(Math.random() * 4) + 2; // 2-5
   const hasEnoughPhotos = photoCount >= 5;
+
+  // Build directory listing checks from labels.seoDirectories
+  const directoryChecks: CheckItem[] = seoDirectories.map((dir, i) => {
+    // First directory (usually Google Business Profile) is always pass,
+    // last one is fail, middle ones alternate warning/pass
+    const status: CheckStatus =
+      i === 0 ? "pass" : i === seoDirectories.length - 1 ? "fail" : i % 2 === 0 ? "pass" : "warning";
+    const detail =
+      status === "pass"
+        ? `Verified listing found on ${dir}`
+        : status === "warning"
+          ? `${dir} listing exists but needs updates`
+          : `No ${dir} listing found`;
+    return { label: `Listed on ${dir}`, status, detail };
+  });
+
+  // Build review platform checks from labels.reviewPlatforms
+  const reviewPlatformChecks: CheckItem[] = reviewPlatforms.map((platform, i) => {
+    // First platform pass, others alternate
+    const status: CheckStatus = i === 0 ? "pass" : i % 2 === 0 ? "pass" : "warning";
+    const detail =
+      status === "pass"
+        ? `Active profile on ${platform.name} with recent reviews`
+        : `${platform.name} profile needs more reviews`;
+    return { label: `${platform.name} reviews`, status, detail };
+  });
 
   return [
     {
@@ -161,7 +195,7 @@ function buildCategories(businessName: string, businessType: string): Category[]
       checks: [
         { label: "Business name matches website", status: "pass", detail: `"${businessName}" is consistent across platforms` },
         { label: "Primary & secondary categories set", status: "pass", detail: `Listed as "${businessType}" with relevant subcategories` },
-        { label: "Business hours listed", status: "pass", detail: "Hours displayed for all 7 days" },
+        { label: "Business hours listed", status: "pass", detail: `Hours displayed: ${businessHours}` },
         { label: "Photos uploaded", status: hasEnoughPhotos ? "pass" : "warning", detail: `${photoCount} photos found — Google recommends at least 10` },
         { label: "Business description filled", status: "warning", detail: "Description is present but under 250 characters" },
         { label: "Services / menu listed", status: "fail", detail: "No services or menu items added to the profile" },
@@ -186,10 +220,7 @@ function buildCategories(businessName: string, businessType: string): Category[]
       score: 58,
       checks: [
         { label: "NAP consistent across directories", status: "warning", detail: "Phone number format differs on 2 directories" },
-        { label: "Listed on Google Maps", status: "pass", detail: "Verified Google Maps listing found" },
-        { label: "Yelp profile claimed", status: "fail", detail: "Yelp listing exists but is unclaimed" },
-        { label: "Yellow Pages listing", status: "fail", detail: "No Yellow Pages listing found" },
-        { label: "Industry-specific directories", status: "warning", detail: `Found in 1 of 4 top ${businessType.toLowerCase()} directories` },
+        ...directoryChecks,
       ],
     },
     {
@@ -199,6 +230,7 @@ function buildCategories(businessName: string, businessType: string): Category[]
       checks: [
         { label: "Average rating", status: "pass", detail: "4.3 stars across platforms" },
         { label: "Total review count", status: "warning", detail: "23 reviews — competitors average 45+" },
+        ...reviewPlatformChecks,
         { label: "Recent reviews (last 90 days)", status: "pass", detail: "7 new reviews in the past 90 days" },
         { label: "Owner response rate", status: "fail", detail: "Only 30% of reviews have a response — aim for 90%+" },
       ],
@@ -251,7 +283,13 @@ export function SEOScorecardDemo() {
     setDisplayScores({});
     setDisplayOverall(0);
 
-    const cats = buildCategories(businessName, businessType);
+    const cats = buildCategories({
+      businessName,
+      businessType,
+      seoDirectories: labels.seoDirectories,
+      businessHours: labels.businessHours,
+      reviewPlatforms: labels.reviewPlatforms,
+    });
     setCategories(cats);
     setRecommendations(buildRecommendations(cats));
 
@@ -288,7 +326,7 @@ export function SEOScorecardDemo() {
         setAuditState("done");
       }
     }, interval);
-  }, [businessName, businessType]);
+  }, [businessName, businessType, labels.seoDirectories, labels.businessHours, labels.reviewPlatforms]);
 
   // Reset when industry/theme changes
   useEffect(() => {

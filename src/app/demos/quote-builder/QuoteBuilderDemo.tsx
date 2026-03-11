@@ -49,8 +49,9 @@ export function QuoteBuilderDemo() {
   }
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const tax = subtotal * 0.12; // BC GST+PST
+  const tax = subtotal * (labels.taxRate / 100);
   const total = subtotal + tax;
+  const payAmount = labels.depositPercent > 0 ? total * (labels.depositPercent / 100) : total;
 
   if (step === "summary") {
     if (paymentComplete) {
@@ -85,9 +86,9 @@ export function QuoteBuilderDemo() {
         <div className="p-6 sm:p-8">
           <div className="max-w-lg mx-auto">
             <PaymentFlow
-              amount={total}
-              description={`Quote for ${contact.name} — ${items.length} service${items.length === 1 ? "" : "s"}`}
-              buttonLabel="Accept & Pay"
+              amount={payAmount}
+              description={`Quote for ${contact.name} — ${items.length} service${items.length === 1 ? "" : "s"}${labels.depositPercent > 0 ? ` (${labels.depositPercent}% deposit)` : ""}`}
+              buttonLabel={labels.depositPercent > 0 ? `Accept & Pay Deposit ($${payAmount.toFixed(2)})` : `Accept & Pay ($${payAmount.toFixed(2)})`}
               onSuccess={() => setPaymentComplete(true)}
               onCancel={() => setShowPayment(false)}
             />
@@ -151,13 +152,17 @@ export function QuoteBuilderDemo() {
                   <span>${subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Tax (GST+PST 12%)</span>
+                  <span>Tax ({labels.taxRate}%)</span>
                   <span>${tax.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-semibold text-base pt-2">
                   <span>Total</span>
                   <span>${total.toFixed(2)}</span>
                 </div>
+              </div>
+
+              <div className="text-xs text-muted-foreground text-center mt-4">
+                {labels.paymentTerms}
               </div>
 
               {notes && (
@@ -191,7 +196,9 @@ export function QuoteBuilderDemo() {
               onClick={() => setShowPayment(true)}
               className="flex-1"
             >
-              Accept &amp; Pay
+              {labels.depositPercent > 0
+                ? `Accept & Pay Deposit ($${payAmount.toFixed(2)})`
+                : `Accept & Pay ($${payAmount.toFixed(2)})`}
             </Button>
           </div>
         </div>
@@ -343,7 +350,7 @@ export function QuoteBuilderDemo() {
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Tax (12%)</span>
+                    <span className="text-muted-foreground">Tax ({labels.taxRate}%)</span>
                     <span>${tax.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between font-semibold mt-2">

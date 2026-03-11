@@ -106,28 +106,28 @@ export function DashboardDemo() {
 
   const kpis = [
     {
-      label: "Visitors",
-      value: totalVisitors.toLocaleString(),
-      change: "+12.5%",
-      trend: "up" as const,
-      icon: Users,
-    },
-    {
-      label: `${labels.customer}s`,
+      label: labels.kpiLabels.bookings,
       value: totalLeads.toLocaleString(),
       change: "+8.2%",
       trend: "up" as const,
       icon: Activity,
     },
     {
-      label: "Revenue",
+      label: labels.kpiLabels.revenue,
       value: `$${totalRevenue.toLocaleString()}`,
       change: "+15.3%",
       trend: "up" as const,
       icon: DollarSign,
     },
     {
-      label: "Conversion",
+      label: labels.kpiLabels.avgValue,
+      value: totalLeads > 0 ? `$${Math.round(totalRevenue / totalLeads).toLocaleString()}` : "$0",
+      change: "+12.5%",
+      trend: "up" as const,
+      icon: Users,
+    },
+    {
+      label: labels.kpiLabels.secondary,
       value: `${conversionRate}%`,
       change: "-0.3%",
       trend: "down" as const,

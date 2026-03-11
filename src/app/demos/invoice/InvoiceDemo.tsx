@@ -24,20 +24,14 @@ interface LineItem {
   rate: number;
 }
 
-const mockClients = [
-  { name: "Sarah Chen", email: "sarah@example.com" },
-  { name: "Mike Wilson", email: "mike@example.com" },
-  { name: "Priya Patel", email: "priya@example.com" },
-  { name: "Jordan Lee", email: "jordan@example.com" },
-];
-
 export function InvoiceDemo() {
   const { labels } = useDemoTheme();
+  const clients = labels.recentCustomers.map((c) => ({ name: c.name, email: c.email }));
   const [sent, setSent] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [paid, setPaid] = useState(false);
   const [client, setClient] = useState("");
-  const [taxRate, setTaxRate] = useState(12);
+  const [taxRate, setTaxRate] = useState(labels.taxRate);
   const [items, setItems] = useState<LineItem[]>([
     { id: 1, description: labels.services[0]?.name || "Service", quantity: 1, rate: labels.services[0]?.price || 100 },
   ]);
@@ -46,6 +40,7 @@ export function InvoiceDemo() {
     setItems([
       { id: 1, description: labels.services[0]?.name || "Service", quantity: 1, rate: labels.services[0]?.price || 100 },
     ]);
+    setTaxRate(labels.taxRate);
   }, [labels]);
 
   let nextId = items.length + 1;
@@ -71,7 +66,7 @@ export function InvoiceDemo() {
   const tax = subtotal * (taxRate / 100);
   const total = subtotal + tax;
 
-  const selectedClient = mockClients.find((c) => c.name === client);
+  const selectedClient = clients.find((c) => c.name === client);
 
   if (sent && showPayment && !paid) {
     return (
@@ -142,7 +137,7 @@ export function InvoiceDemo() {
                   <SelectValue placeholder="Select a client..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockClients.map((c) => (
+                  {clients.map((c) => (
                     <SelectItem key={c.name} value={c.name}>
                       {c.name}
                     </SelectItem>
@@ -356,7 +351,7 @@ export function InvoiceDemo() {
               </div>
 
               <div className="mt-6 text-xs text-muted-foreground text-center">
-                Payment due within 14 days. Thank you for your business!
+                {labels.paymentTerms}. Thank you for your business!
               </div>
             </CardContent>
           </Card>

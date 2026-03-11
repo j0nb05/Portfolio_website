@@ -39,18 +39,6 @@ const colors = [
   "bg-primary/20 text-primary border-primary/30",
 ];
 
-function getRoles(businessType: string): string[] {
-  if (businessType.includes("Restaurant"))
-    return ["Server", "Cook", "Host", "Bartender", "Manager"];
-  if (businessType.includes("Retail"))
-    return ["Sales Associate", "Cashier", "Stock", "Visual", "Manager"];
-  if (businessType.includes("Health"))
-    return ["Therapist", "Receptionist", "Instructor", "Aide", "Manager"];
-  if (businessType.includes("Trades"))
-    return ["Technician", "Apprentice", "Dispatcher", "Driver", "Lead"];
-  return ["Associate", "Analyst", "Coordinator", "Specialist", "Manager"];
-}
-
 const employeeNames = [
   "Alex M.",
   "Jordan L.",
@@ -60,8 +48,7 @@ const employeeNames = [
   "Morgan D.",
 ];
 
-function buildEmployees(businessType: string): Employee[] {
-  const roles = getRoles(businessType);
+function buildEmployees(roles: string[]): Employee[] {
   return employeeNames.map((name, i) => ({
     id: i + 1,
     name,
@@ -71,35 +58,40 @@ function buildEmployees(businessType: string): Employee[] {
   }));
 }
 
-function buildInitialShifts(): Shift[] {
+function buildInitialShifts(shiftPatterns: { label: string; start: string; end: string }[]): Shift[] {
+  // Use available shift patterns to populate initial schedule, cycling through them
+  const p0 = shiftPatterns[0] ?? { start: "9:00", end: "17:00" };
+  const p1 = shiftPatterns[1 % shiftPatterns.length] ?? p0;
+  const p2 = shiftPatterns[2 % shiftPatterns.length] ?? p0;
+
   return [
-    { employeeId: 1, day: 0, start: "9:00", end: "17:00" },
-    { employeeId: 1, day: 2, start: "9:00", end: "17:00" },
-    { employeeId: 1, day: 4, start: "9:00", end: "17:00" },
-    { employeeId: 2, day: 1, start: "10:00", end: "18:00" },
-    { employeeId: 2, day: 3, start: "10:00", end: "18:00" },
-    { employeeId: 2, day: 5, start: "10:00", end: "18:00" },
-    { employeeId: 3, day: 0, start: "12:00", end: "20:00" },
-    { employeeId: 3, day: 1, start: "12:00", end: "20:00" },
-    { employeeId: 3, day: 3, start: "12:00", end: "20:00" },
-    { employeeId: 3, day: 5, start: "12:00", end: "20:00" },
-    { employeeId: 4, day: 2, start: "8:00", end: "16:00" },
-    { employeeId: 4, day: 4, start: "8:00", end: "16:00" },
-    { employeeId: 4, day: 6, start: "9:00", end: "15:00" },
-    { employeeId: 5, day: 0, start: "9:00", end: "17:00" },
-    { employeeId: 5, day: 1, start: "9:00", end: "17:00" },
-    { employeeId: 5, day: 3, start: "9:00", end: "17:00" },
-    { employeeId: 6, day: 2, start: "10:00", end: "18:00" },
-    { employeeId: 6, day: 4, start: "10:00", end: "18:00" },
+    { employeeId: 1, day: 0, start: p0.start, end: p0.end },
+    { employeeId: 1, day: 2, start: p0.start, end: p0.end },
+    { employeeId: 1, day: 4, start: p0.start, end: p0.end },
+    { employeeId: 2, day: 1, start: p1.start, end: p1.end },
+    { employeeId: 2, day: 3, start: p1.start, end: p1.end },
+    { employeeId: 2, day: 5, start: p1.start, end: p1.end },
+    { employeeId: 3, day: 0, start: p2.start, end: p2.end },
+    { employeeId: 3, day: 1, start: p2.start, end: p2.end },
+    { employeeId: 3, day: 3, start: p2.start, end: p2.end },
+    { employeeId: 3, day: 5, start: p2.start, end: p2.end },
+    { employeeId: 4, day: 2, start: p0.start, end: p0.end },
+    { employeeId: 4, day: 4, start: p0.start, end: p0.end },
+    { employeeId: 4, day: 6, start: p0.start, end: p0.end },
+    { employeeId: 5, day: 0, start: p1.start, end: p1.end },
+    { employeeId: 5, day: 1, start: p1.start, end: p1.end },
+    { employeeId: 5, day: 3, start: p1.start, end: p1.end },
+    { employeeId: 6, day: 2, start: p2.start, end: p2.end },
+    { employeeId: 6, day: 4, start: p2.start, end: p2.end },
   ];
 }
 
 export function SchedulerDemo() {
   const { labels } = useDemoTheme();
   const [weekOffset, setWeekOffset] = useState(0);
-  const [shifts, setShifts] = useState<Shift[]>(buildInitialShifts);
+  const [shifts, setShifts] = useState<Shift[]>(() => buildInitialShifts(labels.shiftPatterns));
 
-  const employees = useMemo(() => buildEmployees(labels.businessType), [labels.businessType]);
+  const employees = useMemo(() => buildEmployees(labels.roles), [labels.roles]);
 
   const weekStart = useMemo(() => {
     const now = new Date();
@@ -116,6 +108,9 @@ export function SchedulerDemo() {
     });
   }, [weekStart]);
 
+  // Use the first shift pattern as the default when adding a new shift
+  const defaultShift = labels.shiftPatterns[0] ?? { start: "9:00", end: "17:00" };
+
   function toggleShift(employeeId: number, day: number) {
     const existing = shifts.find(
       (s) => s.employeeId === employeeId && s.day === day
@@ -127,7 +122,7 @@ export function SchedulerDemo() {
     } else {
       setShifts((prev) => [
         ...prev,
-        { employeeId, day, start: "9:00", end: "17:00" },
+        { employeeId, day, start: defaultShift.start, end: defaultShift.end },
       ]);
     }
   }

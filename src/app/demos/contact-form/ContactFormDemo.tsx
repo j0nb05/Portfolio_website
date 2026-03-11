@@ -31,14 +31,25 @@ export function ContactFormDemo() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [fields, setFields] = useState<FieldConfig[]>([
-    { id: "name", label: "Full Name", type: "text", placeholder: "Your name", required: true, enabled: true },
-    { id: "email", label: "Email", type: "email", placeholder: "you@example.com", required: true, enabled: true },
-    { id: "phone", label: "Phone", type: "tel", placeholder: "(604) 555-1234", required: false, enabled: true },
-    { id: "company", label: "Business Name", type: "text", placeholder: "Your business", required: false, enabled: true },
-    { id: "service", label: `Type of ${labels.appointment}`, type: "select", placeholder: "Select...", required: false, enabled: true, options: labels.services.map((s) => s.name) },
-    { id: "message", label: "Message", type: "textarea", placeholder: `Tell us about what you need...`, required: true, enabled: true },
-  ]);
+  const [fields, setFields] = useState<FieldConfig[]>(() => buildFields(labels));
+
+  function buildFields(l: typeof labels): FieldConfig[] {
+    const extra = l.contactFields.slice(2);
+    return [
+      { id: "name", label: l.contactFields[0] ?? "Full Name", type: "text", placeholder: "Your name", required: true, enabled: true },
+      { id: "email", label: l.contactFields[1] ?? "Email", type: "email", placeholder: "you@example.com", required: true, enabled: true },
+      ...extra.map((fieldLabel, i) => ({
+        id: `extra-${i}`,
+        label: fieldLabel,
+        type: (fieldLabel.toLowerCase().includes("phone") ? "tel" : "text") as FieldConfig["type"],
+        placeholder: fieldLabel,
+        required: false,
+        enabled: true,
+      })),
+      { id: "service", label: `Type of ${l.appointment}`, type: "select" as const, placeholder: "Select...", required: false, enabled: true, options: l.services.map((s) => s.name) },
+      { id: "message", label: "Message", type: "textarea" as const, placeholder: `Tell us about what you need...`, required: true, enabled: true },
+    ];
+  }
 
   function toggleField(id: string) {
     setFields((prev) =>
@@ -66,8 +77,7 @@ export function ContactFormDemo() {
               <CheckCircle2 className="h-16 w-16 text-chart-2 mx-auto mb-4" />
               <h2 className="text-2xl font-semibold mb-2">Message Sent!</h2>
               <p className="text-muted-foreground mb-4">
-                {labels.customer}, thank you for reaching out. We&apos;ll get back to you within 24
-                hours.
+                {labels.customer}, thank you for reaching out. {labels.responseTime}.
               </p>
 
               {/* Mock email preview */}
@@ -88,7 +98,7 @@ export function ContactFormDemo() {
                     </p>
                     <p className="pt-2 text-muted-foreground">
                       Hi there, thanks for contacting us. A member of our team
-                      will review your inquiry and respond within 24 hours...
+                      will review your inquiry. {labels.responseTime}.
                     </p>
                   </div>
                 </CardContent>

@@ -20,8 +20,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
 
-type PipelineStage = "new" | "contacted" | "quoted" | "won" | "lost";
-
 interface Lead {
   id: number;
   name: string;
@@ -29,116 +27,131 @@ interface Lead {
   phone: string;
   service: string;
   value: number;
-  stage: PipelineStage;
+  stage: string;
   lastContact: string;
   notes: string;
 }
 
-const stageConfig: Record<PipelineStage, { label: string; color: string; bg: string }> = {
-  new: { label: "New Lead", color: "text-chart-1", bg: "bg-chart-1/10" },
-  contacted: { label: "Contacted", color: "text-chart-4", bg: "bg-chart-4/10" },
-  quoted: { label: "Quoted", color: "text-chart-3", bg: "bg-chart-3/10" },
-  won: { label: "Won", color: "text-chart-2", bg: "bg-chart-2/10" },
-  lost: { label: "Lost", color: "text-destructive", bg: "bg-destructive/10" },
+const stageColors: Record<number, { color: string; bg: string }> = {
+  0: { color: "text-chart-1", bg: "bg-chart-1/10" },
+  1: { color: "text-chart-4", bg: "bg-chart-4/10" },
+  2: { color: "text-chart-3", bg: "bg-chart-3/10" },
+  3: { color: "text-chart-2", bg: "bg-chart-2/10" },
+  4: { color: "text-destructive", bg: "bg-destructive/10" },
 };
 
-const stages: PipelineStage[] = ["new", "contacted", "quoted", "won", "lost"];
+function getStageStyle(stageId: string, stages: { id: string }[]) {
+  const idx = stages.findIndex((s) => s.id === stageId);
+  return stageColors[idx] ?? stageColors[0];
+}
 
-function getMockLeads(services: { name: string; price: number }[]): Lead[] {
+function getStageLabel(stageId: string, stages: { id: string; label: string }[]) {
+  return stages.find((s) => s.id === stageId)?.label ?? stageId;
+}
+
+function getMockLeads(
+  services: { name: string; price: number }[],
+  customers: { name: string; email: string; phone: string }[],
+  pipelineStages: { id: string; label: string }[],
+): Lead[] {
+  const s = (i: number) => services[i] ?? services[0] ?? { name: "Service", price: 200 };
+  const c = (i: number) => customers[i] ?? customers[0] ?? { name: "Lead", email: "lead@example.com", phone: "(604) 555-0000" };
+  const stageId = (i: number) => pipelineStages[i]?.id ?? pipelineStages[0]?.id ?? "new";
   return [
     {
       id: 1,
-      name: "Sarah Chen",
-      email: "sarah@example.com",
-      phone: "(604) 555-0123",
-      service: services[0]?.name || "Service",
-      value: services[0]?.price || 200,
-      stage: "new",
+      name: c(0).name,
+      email: c(0).email,
+      phone: c(0).phone,
+      service: s(0).name,
+      value: s(0).price,
+      stage: stageId(0),
       lastContact: "Today",
-      notes: "Found us on Google. Needs help ASAP.",
+      notes: `Found us on Google. Interested in ${s(0).name}.`,
     },
     {
       id: 2,
-      name: "Mike Wilson",
-      email: "mike@example.com",
-      phone: "(778) 555-0456",
-      service: services[1]?.name || "Service",
-      value: services[1]?.price || 300,
-      stage: "contacted",
+      name: c(1).name,
+      email: c(1).email,
+      phone: c(1).phone,
+      service: s(1).name,
+      value: s(1).price,
+      stage: stageId(1),
       lastContact: "Yesterday",
-      notes: "Called back, scheduled consultation for Friday.",
+      notes: `Called back about ${s(1).name}, scheduled consultation for Friday.`,
     },
     {
       id: 3,
-      name: "Priya Patel",
-      email: "priya@example.com",
-      phone: "(604) 555-0789",
-      service: services[2]?.name || "Service",
-      value: (services[2]?.price || 500) * 2,
-      stage: "quoted",
+      name: c(2).name,
+      email: c(2).email,
+      phone: c(2).phone,
+      service: s(2).name,
+      value: s(2).price * 2,
+      stage: stageId(2),
       lastContact: "2 days ago",
-      notes: "Sent quote #Q-1045. Following up Monday.",
+      notes: `Sent quote #Q-1045 for ${s(2).name}. Following up Monday.`,
     },
     {
       id: 4,
-      name: "Jordan Lee",
-      email: "jordan@example.com",
-      phone: "(778) 555-0321",
-      service: services[0]?.name || "Service",
-      value: (services[0]?.price || 200) * 3,
-      stage: "won",
+      name: c(3).name,
+      email: c(3).email,
+      phone: c(3).phone,
+      service: s(0).name,
+      value: s(0).price * 3,
+      stage: stageId(3),
       lastContact: "3 days ago",
-      notes: "Signed contract. Project starts next week.",
+      notes: `Signed contract for ${s(0).name}. Project starts next week.`,
     },
     {
       id: 5,
-      name: "Alex Rivera",
-      email: "alex@example.com",
-      phone: "(604) 555-0654",
-      service: services[3]?.name || "Service",
-      value: services[3]?.price || 175,
-      stage: "contacted",
+      name: c(4 % customers.length).name,
+      email: c(4 % customers.length).email,
+      phone: c(4 % customers.length).phone,
+      service: s(3).name,
+      value: s(3).price,
+      stage: stageId(1),
       lastContact: "1 week ago",
-      notes: "Interested but comparing with other providers.",
+      notes: `Interested in ${s(3).name} but comparing with other providers.`,
     },
     {
       id: 6,
-      name: "Emma Thompson",
-      email: "emma@example.com",
-      phone: "(778) 555-0987",
-      service: services[1]?.name || "Service",
-      value: services[1]?.price || 300,
-      stage: "lost",
+      name: c(5 % customers.length).name,
+      email: c(5 % customers.length).email,
+      phone: c(5 % customers.length).phone,
+      service: s(1).name,
+      value: s(1).price,
+      stage: stageId(4),
       lastContact: "2 weeks ago",
       notes: "Went with a cheaper option. Follow up in 3 months.",
     },
     {
       id: 7,
-      name: "David Kim",
-      email: "david@example.com",
-      phone: "(604) 555-0147",
-      service: services[4]?.name || "Service",
-      value: services[4]?.price || 300,
-      stage: "new",
+      name: c(6 % customers.length).name,
+      email: c(6 % customers.length).email,
+      phone: c(6 % customers.length).phone,
+      service: s(4 % services.length).name,
+      value: s(4 % services.length).price,
+      stage: stageId(0),
       lastContact: "Today",
-      notes: "Referred by Jordan Lee.",
+      notes: `Referred by ${c(3).name}.`,
     },
   ];
 }
 
 export function CRMDemo() {
   const { labels } = useDemoTheme();
-  const [leads, setLeads] = useState<Lead[]>(() => getMockLeads(labels.services));
+  const stages = labels.pipelineStages;
+  const [leads, setLeads] = useState<Lead[]>(() => getMockLeads(labels.services, labels.recentCustomers, stages));
   const [search, setSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [draggedLead, setDraggedLead] = useState<number | null>(null);
 
   useEffect(() => {
-    setLeads(getMockLeads(labels.services));
+    setLeads(getMockLeads(labels.services, labels.recentCustomers, stages));
     setSelectedLead(null);
-  }, [labels]);
+  }, [labels, stages]);
 
-  function moveLead(id: number, newStage: PipelineStage) {
+  function moveLead(id: number, newStage: string) {
     setLeads((prev) =>
       prev.map((l) => (l.id === id ? { ...l, stage: newStage } : l))
     );
@@ -155,15 +168,18 @@ export function CRMDemo() {
       )
     : leads;
 
-  const totalValue = leads.filter((l) => l.stage === "won").reduce((s, l) => s + l.value, 0);
+  const wonStageId = stages[3]?.id ?? "won";
+  const lostStageId = stages[4]?.id ?? "lost";
+  const newStageId = stages[0]?.id ?? "new";
+  const totalValue = leads.filter((l) => l.stage === wonStageId).reduce((s, l) => s + l.value, 0);
   const pipelineValue = leads
-    .filter((l) => l.stage !== "won" && l.stage !== "lost")
+    .filter((l) => l.stage !== wonStageId && l.stage !== lostStageId)
     .reduce((s, l) => s + l.value, 0);
   const conversionRate =
     leads.length > 0
       ? Math.round(
-          (leads.filter((l) => l.stage === "won").length /
-            leads.filter((l) => l.stage !== "new").length) *
+          (leads.filter((l) => l.stage === wonStageId).length /
+            leads.filter((l) => l.stage !== newStageId).length) *
             100
         )
       : 0;
@@ -223,24 +239,24 @@ export function CRMDemo() {
         {/* Pipeline columns */}
         <div className="flex gap-3 min-w-[900px]">
           {stages.map((stage) => {
-            const config = stageConfig[stage];
-            const stageLeads = filtered.filter((l) => l.stage === stage);
+            const style = getStageStyle(stage.id, stages);
+            const stageLeads = filtered.filter((l) => l.stage === stage.id);
             return (
               <div
-                key={stage}
+                key={stage.id}
                 className="flex-1 min-w-[180px]"
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => {
                   if (draggedLead !== null) {
-                    moveLead(draggedLead, stage);
+                    moveLead(draggedLead, stage.id);
                     setDraggedLead(null);
                   }
                 }}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-semibold ${config.color}`}>
-                      {config.label}
+                    <span className={`text-xs font-semibold ${style.color}`}>
+                      {stage.label}
                     </span>
                     <Badge variant="secondary" className="text-[10px] h-5 px-1.5">
                       {stageLeads.length}
@@ -294,8 +310,8 @@ export function CRMDemo() {
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold">{selectedLead.name}</h3>
-                  <Badge className={`${stageConfig[selectedLead.stage].bg} ${stageConfig[selectedLead.stage].color} border-0 mt-1`}>
-                    {stageConfig[selectedLead.stage].label}
+                  <Badge className={`${getStageStyle(selectedLead.stage, stages).bg} ${getStageStyle(selectedLead.stage, stages).color} border-0 mt-1`}>
+                    {getStageLabel(selectedLead.stage, stages)}
                   </Badge>
                 </div>
                 <div className="text-right">
@@ -329,16 +345,16 @@ export function CRMDemo() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground">Move to:</span>
                 {stages
-                  .filter((s) => s !== selectedLead.stage)
+                  .filter((s) => s.id !== selectedLead.stage)
                   .map((s) => (
                     <Button
-                      key={s}
+                      key={s.id}
                       variant="outline"
                       size="sm"
                       className="text-xs h-7"
-                      onClick={() => moveLead(selectedLead.id, s)}
+                      onClick={() => moveLead(selectedLead.id, s.id)}
                     >
-                      {stageConfig[s].label}
+                      {s.label}
                       <ChevronRight className="h-3 w-3 ml-0.5" />
                     </Button>
                   ))}

@@ -28,75 +28,22 @@ interface Message {
 interface FAQItem {
   question: string;
   answer: string;
-}
-
-function getFAQs(labels: { tagline: string; businessType: string; services: { name: string; price: number; duration: string }[]; appointment: string }): FAQItem[] {
-  const s = labels.services;
-  return [
-    {
-      question: "What are your hours?",
-      answer: `${labels.tagline} is open Monday to Friday, 9 AM – 6 PM, and Saturday 10 AM – 4 PM. We're closed on Sundays and statutory holidays.`,
-    },
-    {
-      question: "How much does it cost?",
-      answer: `Our pricing varies by service. For example, ${s[0]?.name} starts at $${s[0]?.price}, and ${s[1]?.name} is $${s[1]?.price}. Contact us for a custom quote!`,
-    },
-    {
-      question: `How do I book ${labels.appointment.toLowerCase()}?`,
-      answer: `You can book a ${labels.appointment.toLowerCase()} right through our website! Just visit our booking page, pick a date and time that works for you, and you'll get a confirmation email right away.`,
-    },
-    {
-      question: "Where are you located?",
-      answer: `We're located in Vancouver, BC. You can find us easily on Google Maps — just search for "${labels.tagline}". Free street parking is usually available nearby.`,
-    },
-    {
-      question: "Do you offer free consultations?",
-      answer: `Yes! We offer a free initial consultation to understand your needs and see if we're a good fit. No pressure, no obligation — just a friendly conversation.`,
-    },
-    {
-      question: `What ${labels.services.length > 0 ? "services" : "products"} do you offer?`,
-      answer: `We offer a range of services including ${s.slice(0, 3).map((sv) => sv.name).join(", ")}${s.length > 3 ? `, and more` : ""}. Each can be customized to your specific needs.`,
-    },
-  ];
+  keywords: string[];
 }
 
 function findBestMatch(input: string, faqs: FAQItem[]): string | null {
   const lower = input.toLowerCase();
-  const keywords: Record<string, number[]> = {
-    hour: [0],
-    open: [0],
-    time: [0],
-    close: [0],
-    cost: [1],
-    price: [1],
-    much: [1],
-    expensive: [1],
-    book: [2],
-    appointment: [2],
-    schedule: [2],
-    reserv: [2],
-    where: [3],
-    location: [3],
-    address: [3],
-    find: [3],
-    free: [4],
-    consult: [4],
-    service: [5],
-    offer: [5],
-    do: [5],
-    what: [5, 1],
-  };
 
   let bestIdx: number | null = null;
   let bestScore = 0;
 
-  for (const [keyword, indices] of Object.entries(keywords)) {
-    if (lower.includes(keyword)) {
-      for (const idx of indices) {
+  for (let i = 0; i < faqs.length; i++) {
+    for (const keyword of faqs[i].keywords) {
+      if (lower.includes(keyword.toLowerCase())) {
         const score = keyword.length;
         if (score > bestScore) {
           bestScore = score;
-          bestIdx = idx;
+          bestIdx = i;
         }
       }
     }
@@ -113,17 +60,18 @@ export function AIChatDemo() {
   const [isTyping, setIsTyping] = useState(false);
   const [showConfig, setShowConfig] = useState(true);
   const [widgetOpen, setWidgetOpen] = useState(false);
-  const [botName, setBotName] = useState("Assistant");
+  const [botName, setBotName] = useState(labels.botName);
   const [greeting, setGreeting] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   let nextId = useRef(1);
 
-  const faqs = getFAQs(labels);
+  const faqs: FAQItem[] = labels.faqEntries;
 
   useEffect(() => {
     setGreeting(
       `Hi! 👋 Welcome to ${labels.tagline}. I'm here to help with any questions about our ${labels.businessType.toLowerCase()} services. What can I help you with?`
     );
+    setBotName(labels.botName);
     setMessages([]);
     setWidgetOpen(false);
   }, [labels]);

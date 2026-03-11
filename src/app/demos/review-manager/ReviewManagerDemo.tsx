@@ -517,7 +517,7 @@ export function ReviewManagerDemo() {
                             To:
                           </span>{" "}
                           {selectedCustomer
-                            ? `${selectedCustomer.toLowerCase().replace(" ", ".")}@email.com`
+                            ? labels.recentCustomers.find((c) => c.name === selectedCustomer)?.email ?? `${selectedCustomer.toLowerCase().replace(" ", ".")}@email.com`
                             : "Select a customer"}
                         </p>
                         <p>
@@ -547,7 +547,7 @@ export function ReviewManagerDemo() {
                         <div className="pt-1">
                           <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium">
                             <Star className="h-4 w-4" />
-                            Leave Us a Review on Google
+                            Leave Us a Review on {labels.reviewPlatforms[0]?.name ?? "Google"}
                           </div>
                         </div>
                         <p className="text-xs text-muted-foreground pt-2">
@@ -561,7 +561,9 @@ export function ReviewManagerDemo() {
                         <span className="font-medium text-foreground">
                           To:
                         </span>{" "}
-                        {selectedCustomer || "Select a customer"}
+                        {selectedCustomer
+                          ? labels.recentCustomers.find((c) => c.name === selectedCustomer)?.phone ?? selectedCustomer
+                          : "Select a customer"}
                       </div>
                       <Separator />
                       <div className="bg-background rounded-lg p-3 space-y-2">
@@ -574,8 +576,7 @@ export function ReviewManagerDemo() {
                           to hear how it went.
                         </p>
                         <p className="text-primary underline text-xs">
-                          g.page/{labels.tagline.toLowerCase().replace(/\s+/g, "-")}
-                          /review
+                          {labels.reviewPlatforms[0]?.url ?? `g.page/${labels.tagline.toLowerCase().replace(/\s+/g, "-")}/review`}
                         </p>
                       </div>
                     </div>
