@@ -280,7 +280,7 @@ export default function HomePage() {
               href="/demos"
               size="lg"
               variant="outline"
-              className="text-base border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
+              className="text-base border-primary-foreground/50 text-primary-foreground bg-primary-foreground/10 hover:bg-primary-foreground/20"
             >
               Explore Demos First
             </ButtonLink>
