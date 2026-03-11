@@ -66,7 +66,7 @@ export function ContactFormDemo() {
               <CheckCircle2 className="h-16 w-16 text-chart-2 mx-auto mb-4" />
               <h2 className="text-2xl font-semibold mb-2">Message Sent!</h2>
               <p className="text-muted-foreground mb-4">
-                Thank you for reaching out. We&apos;ll get back to you within 24
+                {labels.customer}, thank you for reaching out. We&apos;ll get back to you within 24
                 hours.
               </p>
 
@@ -80,7 +80,7 @@ export function ContactFormDemo() {
                   <div className="text-sm space-y-1 border-t border-border pt-3">
                     <p>
                       <strong>From:</strong> noreply@
-                      {labels.businessType.toLowerCase().replace(/\s/g, "")}
+                      {labels.tagline.toLowerCase().replace(/\s/g, "")}
                       .ca
                     </p>
                     <p>

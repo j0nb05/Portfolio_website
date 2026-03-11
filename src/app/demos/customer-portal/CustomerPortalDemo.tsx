@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Calendar,
   FileText,
@@ -27,11 +27,13 @@ interface Appointment {
   status: AppointmentStatus;
 }
 
-const mockAppointments: Appointment[] = [
-  { id: 1, service: "", date: "Mar 15, 2026", time: "10:00 AM", status: "upcoming" },
-  { id: 2, service: "", date: "Mar 8, 2026", time: "2:00 PM", status: "completed" },
-  { id: 3, service: "", date: "Feb 22, 2026", time: "11:00 AM", status: "completed" },
-];
+function getMockAppointments(labels: { services: { name: string }[] }): Appointment[] {
+  return [
+    { id: 1, service: labels.services[0]?.name || "Service", date: "Mar 15, 2026", time: "10:00 AM", status: "upcoming" },
+    { id: 2, service: labels.services[1]?.name || labels.services[0]?.name || "Service", date: "Mar 8, 2026", time: "2:00 PM", status: "completed" },
+    { id: 3, service: labels.services[2]?.name || labels.services[0]?.name || "Service", date: "Feb 22, 2026", time: "11:00 AM", status: "completed" },
+  ];
+}
 
 const mockInvoices = [
   { id: "INV-1042", amount: 350.0, date: "Mar 1, 2026", status: "paid" as const },
@@ -39,16 +41,23 @@ const mockInvoices = [
   { id: "INV-1045", amount: 500.0, date: "Mar 10, 2026", status: "pending" as const },
 ];
 
-const mockMessages = [
-  { id: 1, from: "Support Team", message: "Your appointment has been confirmed for March 15.", date: "Mar 10", read: false },
-  { id: 2, from: "Billing", message: "Invoice INV-1045 has been sent. Payment due in 14 days.", date: "Mar 10", read: false },
-  { id: 3, from: "Support Team", message: "Thank you for your visit! Please let us know if you have any questions.", date: "Feb 22", read: true },
-];
+function getMockMessages(labels: { appointment: string; businessType: string; services: { name: string }[] }) {
+  return [
+    { id: 1, from: "Support Team", message: `Your ${labels.appointment.toLowerCase()} for ${labels.services[0]?.name || "service"} has been confirmed for March 15.`, date: "Mar 10", read: false },
+    { id: 2, from: "Billing", message: `Invoice INV-1045 from ${labels.businessType} has been sent. Payment due in 14 days.`, date: "Mar 10", read: false },
+    { id: 3, from: "Support Team", message: `Thank you for your recent ${labels.appointment.toLowerCase()}! We hope you enjoyed your experience at ${labels.businessType}.`, date: "Feb 22", read: true },
+  ];
+}
 
 export function CustomerPortalDemo() {
   const { labels } = useDemoTheme();
   const [loggedIn, setLoggedIn] = useState(false);
-  const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
+  const [appointments, setAppointments] = useState<Appointment[]>(() => getMockAppointments(labels));
+  const messages = useMemo(() => getMockMessages(labels), [labels]);
+
+  useEffect(() => {
+    setAppointments(getMockAppointments(labels));
+  }, [labels]);
 
   if (!loggedIn) {
     return (
@@ -151,7 +160,7 @@ export function CustomerPortalDemo() {
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">
-                      {labels.services[apt.id % labels.services.length]?.name || "Service"}
+                      {apt.service}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {apt.date} at {apt.time}
@@ -222,7 +231,7 @@ export function CustomerPortalDemo() {
 
         <TabsContent value="messages">
           <div className="space-y-3">
-            {mockMessages.map((msg) => (
+            {messages.map((msg) => (
               <Card
                 key={msg.id}
                 className={msg.read ? "opacity-70" : "border-primary/30"}

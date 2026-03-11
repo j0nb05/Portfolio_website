@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2, Send, CheckCircle2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,12 @@ export function InvoiceDemo() {
   const [items, setItems] = useState<LineItem[]>([
     { id: 1, description: labels.services[0]?.name || "Service", quantity: 1, rate: labels.services[0]?.price || 100 },
   ]);
+
+  useEffect(() => {
+    setItems([
+      { id: 1, description: labels.services[0]?.name || "Service", quantity: 1, rate: labels.services[0]?.price || 100 },
+    ]);
+  }, [labels]);
 
   let nextId = items.length + 1;
 
@@ -96,7 +102,7 @@ export function InvoiceDemo() {
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Client</Label>
+              <Label>{labels.customer}</Label>
               <Select value={client} onValueChange={(v) => setClient(v ?? "")}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select a client..." />
@@ -223,8 +229,11 @@ export function InvoiceDemo() {
               <div className="flex items-start justify-between mb-6">
                 <div>
                   <h3 className="text-xl font-bold text-primary">
-                    {labels.businessType}
+                    {labels.tagline}
                   </h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {labels.businessType}
+                  </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Vancouver, BC
                   </p>

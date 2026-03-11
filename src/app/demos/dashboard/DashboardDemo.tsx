@@ -48,28 +48,53 @@ function generateData(days: number) {
   return data;
 }
 
-const recentActivity = [
-  { type: "lead", name: "Sarah Chen", action: "submitted a contact form", time: "5 min ago" },
-  { type: "booking", name: "Mike Wilson", action: "booked a service call", time: "23 min ago" },
-  { type: "lead", name: "Priya Patel", action: "requested a quote", time: "1 hr ago" },
-  { type: "payment", name: "Jordan Lee", action: "paid invoice #1042", time: "2 hrs ago" },
-  { type: "booking", name: "Alex Rivera", action: "booked a consultation", time: "3 hrs ago" },
-  { type: "lead", name: "Emma Thompson", action: "submitted a contact form", time: "5 hrs ago" },
-];
+function deriveActivityType(action: string): string {
+  const lower = action.toLowerCase();
+  if (lower.includes("book") || lower.includes("reserv")) return "booking";
+  if (lower.includes("paid") || lower.includes("invoice")) return "payment";
+  if (lower.includes("quote") || lower.includes("review") || lower.includes("feedback")) return "lead";
+  return "lead";
+}
 
-const trafficSources = [
-  { source: "Google Search", visitors: 245, percentage: 42 },
-  { source: "Direct", visitors: 156, percentage: 27 },
-  { source: "Social Media", visitors: 98, percentage: 17 },
-  { source: "Referral", visitors: 52, percentage: 9 },
-  { source: "Email", visitors: 29, percentage: 5 },
-];
+function getTrafficSources(businessType: string) {
+  const socialLabel: Record<string, string> = {
+    "Trades & Contractors": "Nextdoor",
+    "Restaurant": "Instagram / Yelp",
+    "Health & Wellness": "Healthgrades",
+    "Retail Shop": "Instagram / TikTok",
+    "Professional Services": "LinkedIn",
+  };
+  const social = socialLabel[businessType] ?? "Social Media";
+  return [
+    { source: "Google Search", visitors: 245, percentage: 42 },
+    { source: "Direct", visitors: 156, percentage: 27 },
+    { source: social, visitors: 98, percentage: 17 },
+    { source: "Referral", visitors: 52, percentage: 9 },
+    { source: "Email", visitors: 29, percentage: 5 },
+  ];
+}
 
 export function DashboardDemo() {
   const { labels } = useDemoTheme();
   const [range, setRange] = useState<7 | 14 | 30>(30);
 
   const data = useMemo(() => generateData(range), [range]);
+
+  const recentActivity = useMemo(
+    () =>
+      labels.recentCustomers.map((c) => ({
+        type: deriveActivityType(c.action),
+        name: c.name,
+        action: c.action,
+        time: c.time,
+      })),
+    [labels.recentCustomers]
+  );
+
+  const trafficSources = useMemo(
+    () => getTrafficSources(labels.businessType),
+    [labels.businessType]
+  );
 
   const totalVisitors = data.reduce((s, d) => s + d.visitors, 0);
   const totalLeads = data.reduce((s, d) => s + d.leads, 0);
@@ -85,7 +110,7 @@ export function DashboardDemo() {
       icon: Users,
     },
     {
-      label: "Leads",
+      label: `${labels.customer}s`,
       value: totalLeads.toLocaleString(),
       change: "+8.2%",
       trend: "up" as const,

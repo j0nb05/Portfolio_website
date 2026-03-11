@@ -16,20 +16,29 @@ interface DemoThemeContextValue {
   industry: IndustryContext;
   setIndustry: (i: IndustryContext) => void;
   labels: IndustryLabels;
-  colors: ThemeColors;
 }
 
-interface IndustryLabels {
+export interface IndustryLabels {
   businessType: string;
   appointment: string;
   customer: string;
+  tagline: string;
   services: { name: string; price: number; duration: string }[];
+  recentCustomers: { name: string; action: string; time: string }[];
 }
 
-interface ThemeColors {
-  primary: string;
-  primaryLight: string;
-  accent: string;
+interface ThemeStyleOverrides {
+  "--primary": string;
+  "--primary-foreground": string;
+  "--accent": string;
+  "--accent-foreground": string;
+  "--ring": string;
+  "--chart-1": string;
+  "--chart-2": string;
+  "--chart-3": string;
+  "--chart-4": string;
+  "--chart-5": string;
+  "--radius": string;
 }
 
 const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
@@ -37,6 +46,7 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
     businessType: "Trades & Contractors",
     appointment: "Service Call",
     customer: "Client",
+    tagline: "Pacific Rim Plumbing",
     services: [
       { name: "Pipe Repair", price: 150, duration: "1 hr" },
       { name: "Drain Cleaning", price: 200, duration: "1.5 hrs" },
@@ -44,11 +54,20 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
       { name: "Fixture Installation", price: 175, duration: "1 hr" },
       { name: "Emergency Service", price: 300, duration: "2 hrs" },
     ],
+    recentCustomers: [
+      { name: "Sarah Chen", action: "booked a service call", time: "5 min ago" },
+      { name: "Mike Wilson", action: "requested a quote for pipe repair", time: "23 min ago" },
+      { name: "Priya Patel", action: "paid invoice #1042", time: "1 hr ago" },
+      { name: "Jordan Lee", action: "submitted an emergency request", time: "2 hrs ago" },
+      { name: "Alex Rivera", action: "left a 5-star review", time: "3 hrs ago" },
+      { name: "Emma Thompson", action: "booked drain cleaning", time: "5 hrs ago" },
+    ],
   },
   restaurant: {
     businessType: "Restaurant",
     appointment: "Reservation",
     customer: "Guest",
+    tagline: "Gastown Bistro",
     services: [
       { name: "Table for 2", price: 0, duration: "1.5 hrs" },
       { name: "Table for 4", price: 0, duration: "2 hrs" },
@@ -56,11 +75,20 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
       { name: "Catering Inquiry", price: 0, duration: "1 hr" },
       { name: "Event Booking", price: 200, duration: "4 hrs" },
     ],
+    recentCustomers: [
+      { name: "Lisa Park", action: "made a reservation for 4", time: "5 min ago" },
+      { name: "James Carter", action: "inquired about catering", time: "20 min ago" },
+      { name: "Anika Sharma", action: "booked private dining", time: "1 hr ago" },
+      { name: "David Kim", action: "left a review on Google", time: "2 hrs ago" },
+      { name: "Maria Santos", action: "confirmed event booking", time: "3 hrs ago" },
+      { name: "Tom Bradley", action: "reserved a table for 2", time: "4 hrs ago" },
+    ],
   },
   health: {
     businessType: "Health & Wellness",
     appointment: "Appointment",
     customer: "Patient",
+    tagline: "Kits Wellness Studio",
     services: [
       { name: "Initial Consultation", price: 120, duration: "1 hr" },
       { name: "Follow-up Visit", price: 80, duration: "30 min" },
@@ -68,11 +96,20 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
       { name: "Yoga Class", price: 25, duration: "1 hr" },
       { name: "Wellness Assessment", price: 150, duration: "1.5 hrs" },
     ],
+    recentCustomers: [
+      { name: "Rachel Wong", action: "booked a massage therapy session", time: "10 min ago" },
+      { name: "Kevin Nguyen", action: "completed wellness assessment", time: "30 min ago" },
+      { name: "Sophie Martin", action: "signed up for yoga class", time: "1 hr ago" },
+      { name: "Ben Taylor", action: "rescheduled follow-up visit", time: "2 hrs ago" },
+      { name: "Olivia Chen", action: "paid for consultation", time: "3 hrs ago" },
+      { name: "Marcus Johnson", action: "left feedback on session", time: "4 hrs ago" },
+    ],
   },
   retail: {
     businessType: "Retail Shop",
     appointment: "Consultation",
     customer: "Customer",
+    tagline: "Main Street Boutique",
     services: [
       { name: "Personal Styling", price: 75, duration: "1 hr" },
       { name: "Custom Order", price: 0, duration: "30 min" },
@@ -80,11 +117,20 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
       { name: "Gift Registry Setup", price: 0, duration: "45 min" },
       { name: "VIP Shopping", price: 50, duration: "2 hrs" },
     ],
+    recentCustomers: [
+      { name: "Nina Patel", action: "booked personal styling", time: "15 min ago" },
+      { name: "Chris Anderson", action: "placed a custom order", time: "45 min ago" },
+      { name: "Laura Kim", action: "set up gift registry", time: "1 hr ago" },
+      { name: "Dylan Moore", action: "purchased VIP shopping pass", time: "2 hrs ago" },
+      { name: "Hana Tanaka", action: "inquired about product availability", time: "3 hrs ago" },
+      { name: "Ryan Scott", action: "returned for product consultation", time: "5 hrs ago" },
+    ],
   },
   professional: {
     businessType: "Professional Services",
     appointment: "Consultation",
     customer: "Client",
+    tagline: "Westcoast Advisory Group",
     services: [
       { name: "Initial Consultation", price: 200, duration: "1 hr" },
       { name: "Strategy Session", price: 350, duration: "2 hrs" },
@@ -92,29 +138,69 @@ const industryLabelsMap: Record<IndustryContext, IndustryLabels> = {
       { name: "Follow-up Meeting", price: 100, duration: "30 min" },
       { name: "Ongoing Retainer", price: 500, duration: "Monthly" },
     ],
+    recentCustomers: [
+      { name: "Victoria Chang", action: "booked strategy session", time: "10 min ago" },
+      { name: "Robert Fraser", action: "submitted documents for review", time: "25 min ago" },
+      { name: "Angela Wu", action: "signed retainer agreement", time: "1 hr ago" },
+      { name: "Patrick O'Brien", action: "paid invoice #2045", time: "2 hrs ago" },
+      { name: "Diana Lopez", action: "requested follow-up meeting", time: "3 hrs ago" },
+      { name: "Simon Clark", action: "completed onboarding forms", time: "5 hrs ago" },
+    ],
   },
 };
 
-const themeColorsMap: Record<DemoTheme, ThemeColors> = {
+const themeStylesMap: Record<DemoTheme, ThemeStyleOverrides> = {
   modern: {
-    primary: "oklch(0.52 0.12 240)",
-    primaryLight: "oklch(0.92 0.03 240)",
-    accent: "oklch(0.62 0.06 155)",
+    "--primary": "oklch(0.52 0.12 240)",
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--accent": "oklch(0.96 0.015 240)",
+    "--accent-foreground": "oklch(0.25 0.02 55)",
+    "--ring": "oklch(0.52 0.12 240)",
+    "--chart-1": "oklch(0.60 0.10 240)",
+    "--chart-2": "oklch(0.62 0.06 155)",
+    "--chart-3": "oklch(0.65 0.12 310)",
+    "--chart-4": "oklch(0.70 0.10 50)",
+    "--chart-5": "oklch(0.55 0.15 270)",
+    "--radius": "0.75rem",
   },
   classic: {
-    primary: "oklch(0.40 0.08 25)",
-    primaryLight: "oklch(0.94 0.02 25)",
-    accent: "oklch(0.50 0.10 50)",
+    "--primary": "oklch(0.42 0.10 25)",
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--accent": "oklch(0.95 0.02 25)",
+    "--accent-foreground": "oklch(0.25 0.04 25)",
+    "--ring": "oklch(0.42 0.10 25)",
+    "--chart-1": "oklch(0.50 0.12 25)",
+    "--chart-2": "oklch(0.55 0.10 50)",
+    "--chart-3": "oklch(0.60 0.08 80)",
+    "--chart-4": "oklch(0.50 0.06 150)",
+    "--chart-5": "oklch(0.45 0.08 200)",
+    "--radius": "0.375rem",
   },
   vibrant: {
-    primary: "oklch(0.55 0.20 300)",
-    primaryLight: "oklch(0.94 0.04 300)",
-    accent: "oklch(0.65 0.15 180)",
+    "--primary": "oklch(0.55 0.22 300)",
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--accent": "oklch(0.94 0.04 300)",
+    "--accent-foreground": "oklch(0.25 0.06 300)",
+    "--ring": "oklch(0.55 0.22 300)",
+    "--chart-1": "oklch(0.60 0.20 300)",
+    "--chart-2": "oklch(0.65 0.18 180)",
+    "--chart-3": "oklch(0.60 0.15 60)",
+    "--chart-4": "oklch(0.55 0.20 340)",
+    "--chart-5": "oklch(0.50 0.15 120)",
+    "--radius": "1rem",
   },
   minimal: {
-    primary: "oklch(0.30 0.00 0)",
-    primaryLight: "oklch(0.96 0.00 0)",
-    accent: "oklch(0.50 0.00 0)",
+    "--primary": "oklch(0.25 0.00 0)",
+    "--primary-foreground": "oklch(0.99 0 0)",
+    "--accent": "oklch(0.96 0.00 0)",
+    "--accent-foreground": "oklch(0.25 0.00 0)",
+    "--ring": "oklch(0.25 0.00 0)",
+    "--chart-1": "oklch(0.35 0.00 0)",
+    "--chart-2": "oklch(0.50 0.00 0)",
+    "--chart-3": "oklch(0.65 0.00 0)",
+    "--chart-4": "oklch(0.40 0.00 0)",
+    "--chart-5": "oklch(0.55 0.00 0)",
+    "--radius": "0.25rem",
   },
 };
 
@@ -131,6 +217,8 @@ export function DemoThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<DemoTheme>("modern");
   const [industry, setIndustry] = useState<IndustryContext>("trades");
 
+  const styles = themeStylesMap[theme];
+
   return (
     <DemoThemeContext.Provider
       value={{
@@ -139,20 +227,9 @@ export function DemoThemeProvider({ children }: { children: ReactNode }) {
         industry,
         setIndustry,
         labels: industryLabelsMap[industry],
-        colors: themeColorsMap[theme],
       }}
     >
-      <div
-        style={
-          {
-            "--demo-primary": themeColorsMap[theme].primary,
-            "--demo-primary-light": themeColorsMap[theme].primaryLight,
-            "--demo-accent": themeColorsMap[theme].accent,
-          } as React.CSSProperties
-        }
-      >
-        {children}
-      </div>
+      <div style={styles as React.CSSProperties}>{children}</div>
     </DemoThemeContext.Provider>
   );
 }

@@ -66,7 +66,7 @@ export function QuoteBuilderDemo() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="font-semibold text-lg">
-                    {labels.businessType} Quote
+                    {labels.tagline}
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     Prepared for {contact.name}
@@ -148,9 +148,9 @@ export function QuoteBuilderDemo() {
     return (
       <div className="p-6 sm:p-8">
         <div className="max-w-md mx-auto">
-          <h2 className="text-xl font-semibold mb-1">Your Contact Info</h2>
+          <h2 className="text-xl font-semibold mb-1">Get Your {labels.businessType} Quote</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            We&apos;ll send the quote to your email.
+            We&apos;ll send your {labels.businessType} quote to your email.
           </p>
           <div className="space-y-4">
             <div className="space-y-2">

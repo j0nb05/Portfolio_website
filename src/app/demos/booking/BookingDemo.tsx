@@ -51,14 +51,15 @@ export function BookingDemo() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [step, setStep] = useState<"calendar" | "details" | "confirmed">("calendar");
-  const [bookings, setBookings] = useState<Booking[]>(() => {
-    // Pre-populate with a few mock bookings
+  const mockBookings = useMemo<Booking[]>(() => {
     return [
       { date: addDays(today, 1), time: "10:00 AM", name: "Sarah Chen", email: "sarah@example.com", service: labels.services[0].name },
       { date: addDays(today, 1), time: "2:00 PM", name: "Mike Wilson", email: "mike@example.com", service: labels.services[1].name },
       { date: addDays(today, 2), time: "11:00 AM", name: "Priya Patel", email: "priya@example.com", service: labels.services[2].name },
     ];
-  });
+  }, [labels]);
+  const [userBookings, setUserBookings] = useState<Booking[]>([]);
+  const bookings = useMemo(() => [...mockBookings, ...userBookings], [mockBookings, userBookings]);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
 
   const weekDays = useMemo(() => {
@@ -92,7 +93,7 @@ export function BookingDemo() {
       email: formData.email,
       service: selectedService,
     };
-    setBookings((prev) => [...prev, newBooking]);
+    setUserBookings((prev) => [...prev, newBooking]);
     setStep("confirmed");
   }
 
@@ -117,6 +118,10 @@ export function BookingDemo() {
           </p>
           <Card>
             <CardContent className="p-4 text-left space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Business Type</span>
+                <span className="font-medium">{labels.businessType}</span>
+              </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Service</span>
                 <span className="font-medium">{selectedService}</span>
@@ -159,7 +164,7 @@ export function BookingDemo() {
           </p>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="booking-name">Full Name</Label>
+              <Label htmlFor="booking-name">{labels.customer} Name</Label>
               <Input
                 id="booking-name"
                 placeholder="Your name"
@@ -224,7 +229,7 @@ export function BookingDemo() {
         <div className="lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">
-              Select a Date
+              Schedule Your {labels.appointment}
             </h2>
             <div className="flex items-center gap-2">
               <button
@@ -323,7 +328,7 @@ export function BookingDemo() {
         {/* Service selection sidebar */}
         <div>
           <h2 className="text-lg font-semibold mb-4">
-            Select a Service
+            {labels.businessType} Services
           </h2>
           <div className="space-y-2">
             {labels.services.map((service) => (
