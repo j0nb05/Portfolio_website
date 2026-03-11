@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Send, CheckCircle2, Printer } from "lucide-react";
+import { Plus, Trash2, Send, CheckCircle2, Printer, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
+import { PaymentFlow } from "../_components/PaymentFlow";
 
 interface LineItem {
   id: number;
@@ -33,6 +34,8 @@ const mockClients = [
 export function InvoiceDemo() {
   const { labels } = useDemoTheme();
   const [sent, setSent] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [paid, setPaid] = useState(false);
   const [client, setClient] = useState("");
   const [taxRate, setTaxRate] = useState(12);
   const [items, setItems] = useState<LineItem[]>([
@@ -70,18 +73,49 @@ export function InvoiceDemo() {
 
   const selectedClient = mockClients.find((c) => c.name === client);
 
+  if (sent && showPayment && !paid) {
+    return (
+      <div className="p-6 sm:p-8">
+        <PaymentFlow
+          amount={total}
+          description={`Invoice #INV-1046 for ${selectedClient?.name || "client"}`}
+          onSuccess={() => { setPaid(true); setShowPayment(false); }}
+          onCancel={() => setShowPayment(false)}
+          buttonLabel="Pay Invoice"
+        />
+      </div>
+    );
+  }
+
   if (sent) {
     return (
       <div className="p-6 sm:p-8">
         <div className="max-w-md mx-auto text-center py-8">
           <CheckCircle2 className="h-16 w-16 text-chart-2 mx-auto mb-4" />
-          <h2 className="text-2xl font-semibold mb-2">Invoice Sent!</h2>
-          <p className="text-muted-foreground mb-6">
-            Invoice has been emailed to {selectedClient?.email || "the client"}.
+          <h2 className="text-2xl font-semibold mb-2">
+            {paid ? "Invoice Paid!" : "Invoice Sent!"}
+          </h2>
+          <p className="text-muted-foreground mb-4">
+            {paid
+              ? `Payment of $${total.toFixed(2)} received from ${selectedClient?.name || "the client"}.`
+              : `Invoice has been emailed to ${selectedClient?.email || "the client"}.`}
           </p>
+          {!paid && (
+            <Button
+              variant="outline"
+              className="mb-3 w-full max-w-xs"
+              onClick={() => setShowPayment(true)}
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              Simulate Client Payment
+            </Button>
+          )}
           <Button
+            className="w-full max-w-xs"
             onClick={() => {
               setSent(false);
+              setPaid(false);
+              setShowPayment(false);
               setClient("");
               setItems([{ id: 1, description: "", quantity: 1, rate: 0 }]);
             }}

@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
+import { PaymentFlow } from "../_components/PaymentFlow";
 
 interface QuoteItem {
   name: string;
@@ -23,6 +24,8 @@ export function QuoteBuilderDemo() {
   const [items, setItems] = useState<QuoteItem[]>([]);
   const [notes, setNotes] = useState("");
   const [contact, setContact] = useState({ name: "", email: "", phone: "" });
+  const [showPayment, setShowPayment] = useState(false);
+  const [paymentComplete, setPaymentComplete] = useState(false);
 
   function toggleItem(service: (typeof labels.services)[0]) {
     setItems((prev) => {
@@ -50,6 +53,49 @@ export function QuoteBuilderDemo() {
   const total = subtotal + tax;
 
   if (step === "summary") {
+    if (paymentComplete) {
+      return (
+        <div className="p-6 sm:p-8">
+          <div className="max-w-lg mx-auto text-center py-8">
+            <CheckCircle2 className="h-14 w-14 text-chart-2 mx-auto mb-3" />
+            <h2 className="text-2xl font-semibold mb-1">Quote Accepted &amp; Payment Received</h2>
+            <p className="text-muted-foreground text-sm mt-1">
+              A confirmation has been sent to {contact.email}
+            </p>
+            <Button
+              onClick={() => {
+                setStep("services");
+                setItems([]);
+                setNotes("");
+                setContact({ name: "", email: "", phone: "" });
+                setShowPayment(false);
+                setPaymentComplete(false);
+              }}
+              className="mt-6"
+            >
+              Create Another Quote
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    if (showPayment) {
+      return (
+        <div className="p-6 sm:p-8">
+          <div className="max-w-lg mx-auto">
+            <PaymentFlow
+              amount={total}
+              description={`Quote for ${contact.name} — ${items.length} service${items.length === 1 ? "" : "s"}`}
+              buttonLabel="Accept & Pay"
+              onSuccess={() => setPaymentComplete(true)}
+              onCancel={() => setShowPayment(false)}
+            />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="p-6 sm:p-8">
         <div className="max-w-lg mx-auto">
@@ -128,17 +174,26 @@ export function QuoteBuilderDemo() {
             </CardContent>
           </Card>
 
-          <Button
-            onClick={() => {
-              setStep("services");
-              setItems([]);
-              setNotes("");
-              setContact({ name: "", email: "", phone: "" });
-            }}
-            className="w-full mt-6"
-          >
-            Create Another Quote
-          </Button>
+          <div className="flex gap-3 mt-6">
+            <Button
+              onClick={() => {
+                setStep("services");
+                setItems([]);
+                setNotes("");
+                setContact({ name: "", email: "", phone: "" });
+              }}
+              variant="outline"
+              className="flex-1"
+            >
+              Create Another Quote
+            </Button>
+            <Button
+              onClick={() => setShowPayment(true)}
+              className="flex-1"
+            >
+              Accept &amp; Pay
+            </Button>
+          </div>
         </div>
       </div>
     );

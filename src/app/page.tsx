@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Calendar, FileText, BarChart3, Users, Receipt, MessageSquare } from "lucide-react";
+import { ArrowRight, Calendar, FileText, BarChart3, Kanban, Star, MessageCircle } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent } from "@/components/ui/card";
 import { services } from "@/data/services";
 import { industries } from "@/data/industries";
 import { getIcon } from "@/lib/icons";
 
-const demos = [
+const featuredDemos = [
   {
     slug: "booking",
     title: "Booking Scheduler",
@@ -16,44 +16,44 @@ const demos = [
     bg: "bg-chart-1/10",
   },
   {
-    slug: "contact-form",
-    title: "Contact Forms",
-    description: "Beautiful, configurable intake forms with validation and instant notifications.",
-    icon: MessageSquare,
+    slug: "crm",
+    title: "CRM & Lead Tracker",
+    description: "Kanban pipeline to track every lead from first inquiry to closed deal.",
+    icon: Kanban,
     color: "text-chart-2",
     bg: "bg-chart-2/10",
   },
   {
-    slug: "quote-builder",
-    title: "Quote Builder",
-    description: "Interactive quote generator that gives customers instant estimates.",
-    icon: FileText,
-    color: "text-chart-3",
-    bg: "bg-chart-3/10",
-  },
-  {
     slug: "dashboard",
-    title: "Analytics Dashboard",
-    description: "Track your business metrics — leads, bookings, revenue — all in one place.",
+    title: "Business Dashboard",
+    description: "Unified view of leads, revenue, reviews, email campaigns, and staff coverage.",
     icon: BarChart3,
     color: "text-chart-4",
     bg: "bg-chart-4/10",
   },
   {
-    slug: "customer-portal",
-    title: "Customer Portal",
-    description: "Give your customers a self-service hub for appointments, invoices, and messages.",
-    icon: Users,
-    color: "text-chart-5",
-    bg: "bg-chart-5/10",
+    slug: "review-manager",
+    title: "Review Manager",
+    description: "Monitor Google reviews, respond with templates, and request reviews from customers.",
+    icon: Star,
+    color: "text-chart-4",
+    bg: "bg-chart-4/10",
   },
   {
-    slug: "invoice",
-    title: "Invoice System",
-    description: "Create, send, and track professional invoices with automatic calculations.",
-    icon: Receipt,
-    color: "text-chart-1",
-    bg: "bg-chart-1/10",
+    slug: "quote-builder",
+    title: "Quote Builder",
+    description: "Interactive quote generator with instant estimates and online payment.",
+    icon: FileText,
+    color: "text-chart-3",
+    bg: "bg-chart-3/10",
+  },
+  {
+    slug: "ai-chat",
+    title: "AI Chat Widget",
+    description: "Intelligent chatbot that answers customer questions 24/7 on your website.",
+    icon: MessageCircle,
+    color: "text-chart-5",
+    bg: "bg-chart-5/10",
   },
 ];
 
@@ -149,7 +149,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {demos.map((demo) => {
+            {featuredDemos.map((demo) => {
               const Icon = demo.icon;
               return (
                 <Link key={demo.slug} href={`/demos/${demo.slug}`}>
@@ -175,6 +175,11 @@ export default function HomePage() {
                 </Link>
               );
             })}
+          </div>
+          <div className="text-center mt-8">
+            <ButtonLink href="/demos" variant="outline">
+              See All 13 Interactive Demos <ArrowRight className="ml-2 h-4 w-4" />
+            </ButtonLink>
           </div>
         </div>
       </section>

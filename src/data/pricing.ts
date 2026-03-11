@@ -21,6 +21,7 @@ export const pricingTiers: PricingTier[] = [
       "Mobile-friendly design",
       "Basic SEO setup",
       "Google Analytics integration",
+      "1 onboarding session + video walkthrough",
       "1 month of free support",
     ],
     highlighted: false,
@@ -39,6 +40,7 @@ export const pricingTiers: PricingTier[] = [
       "Quote or invoice generator",
       "Database & backend integration",
       "Custom branding & animations",
+      "2 training sessions + video library for your team",
       "3 months of free support",
     ],
     highlighted: true,
@@ -57,7 +59,7 @@ export const pricingTiers: PricingTier[] = [
       "Third-party integrations (CRM, payment, etc.)",
       "User roles & permissions",
       "Priority support & maintenance",
-      "Training & documentation",
+      "Unlimited training, documentation & staff onboarding",
     ],
     highlighted: false,
     cta: "Let's Talk",
@@ -94,5 +96,10 @@ export const pricingFAQs: FAQ[] = [
     question: "Do you work with businesses outside Vancouver?",
     answer:
       "While I focus on the Vancouver area, I work with businesses anywhere in BC and across Canada. All collaboration is done remotely with regular video check-ins.",
+  },
+  {
+    question: "What if my staff can't figure it out?",
+    answer:
+      "Every project includes hands-on training and short video walkthroughs your team can reference anytime. I don't just build it and disappear — I make sure your team is comfortable using it.",
   },
 ];

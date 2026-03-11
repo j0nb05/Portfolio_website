@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useDemoTheme } from "../_components/DemoThemeProvider";
+import { PaymentFlow } from "../_components/PaymentFlow";
 
 const timeSlots = [
   "9:00 AM",
@@ -51,6 +52,8 @@ export function BookingDemo() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [step, setStep] = useState<"calendar" | "details" | "confirmed">("calendar");
+  const [showPaymentFlow, setShowPaymentFlow] = useState(false);
+  const [depositPaid, setDepositPaid] = useState(false);
   const mockBookings = useMemo<Booking[]>(() => {
     return [
       { date: addDays(today, 1), time: "10:00 AM", name: "Sarah Chen", email: "sarah@example.com", service: labels.services[0].name },
@@ -102,16 +105,47 @@ export function BookingDemo() {
     setSelectedTime(null);
     setSelectedService(null);
     setFormData({ name: "", email: "", phone: "" });
+    setShowPaymentFlow(false);
+    setDepositPaid(false);
     setStep("calendar");
   }
 
+  const selectedServicePrice = useMemo(() => {
+    if (!selectedService) return 0;
+    const service = labels.services.find((s) => s.name === selectedService);
+    return service?.price ?? 0;
+  }, [selectedService, labels.services]);
+
+  const depositAmount = selectedServicePrice * 0.5;
+
   if (step === "confirmed") {
+    if (showPaymentFlow && !depositPaid) {
+      return (
+        <div className="p-6 sm:p-8">
+          <div className="max-w-md mx-auto">
+            <PaymentFlow
+              amount={depositAmount}
+              description={`50% deposit for ${selectedService}`}
+              buttonLabel="Pay Deposit"
+              onSuccess={() => {
+                setDepositPaid(true);
+                setShowPaymentFlow(false);
+              }}
+              onCancel={() => setShowPaymentFlow(false)}
+            />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="p-6 sm:p-8">
         <div className="max-w-md mx-auto text-center py-8">
           <CheckCircle2 className="h-16 w-16 text-chart-2 mx-auto mb-4" />
           <h2 className="text-2xl font-semibold mb-2">
-            {labels.appointment} Confirmed!
+            {depositPaid
+              ? `${labels.appointment} Confirmed & Deposit Paid`
+              : `${labels.appointment} Confirmed!`}
           </h2>
           <p className="text-muted-foreground mb-6">
             A confirmation has been sent to {formData.email}
@@ -140,11 +174,26 @@ export function BookingDemo() {
                 <span className="text-muted-foreground">Name</span>
                 <span className="font-medium">{formData.name}</span>
               </div>
+              {depositPaid && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Deposit Paid</span>
+                  <span className="font-medium text-chart-2">
+                    ${depositAmount.toFixed(2)}
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
-          <Button onClick={handleReset} className="mt-6">
-            Book Another {labels.appointment}
-          </Button>
+          <div className="flex flex-col gap-3 mt-6">
+            {!depositPaid && depositAmount > 0 && (
+              <Button onClick={() => setShowPaymentFlow(true)}>
+                Pay Deposit (${depositAmount.toFixed(2)})
+              </Button>
+            )}
+            <Button onClick={handleReset} variant={depositPaid || depositAmount <= 0 ? "default" : "outline"}>
+              Book Another {labels.appointment}
+            </Button>
+          </div>
         </div>
       </div>
     );

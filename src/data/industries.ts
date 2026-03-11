@@ -28,8 +28,9 @@ export const industries: Industry[] = [
       "Instant quote generator for common services",
       "Customer portal for job tracking and invoices",
       "Professional website that builds trust",
+      "Google Business Profile setup & local SEO",
     ],
-    relatedDemos: ["booking", "quote-builder", "invoice", "customer-portal"],
+    relatedDemos: ["booking", "quote-builder", "invoice", "customer-portal", "seo-scorecard"],
   },
   {
     slug: "restaurants",
@@ -49,8 +50,9 @@ export const industries: Industry[] = [
       "Digital menu that's easy to update",
       "Customer contact and feedback forms",
       "Simple analytics to understand your busiest times",
+      "Google Business Profile setup & local SEO",
     ],
-    relatedDemos: ["booking", "contact-form", "dashboard"],
+    relatedDemos: ["booking", "contact-form", "dashboard", "seo-scorecard"],
   },
   {
     slug: "retail",
@@ -70,8 +72,9 @@ export const industries: Industry[] = [
       "Customer contact and inquiry forms",
       "Analytics dashboard for sales and traffic",
       "Invoice and billing management",
+      "Google Business Profile setup & local SEO",
     ],
-    relatedDemos: ["contact-form", "dashboard", "invoice"],
+    relatedDemos: ["contact-form", "dashboard", "invoice", "seo-scorecard"],
   },
   {
     slug: "health-wellness",
@@ -91,8 +94,9 @@ export const industries: Industry[] = [
       "Digital intake and contact forms",
       "Client portal for appointment history",
       "Service and pricing showcase",
+      "Google Business Profile setup & local SEO",
     ],
-    relatedDemos: ["booking", "contact-form", "customer-portal"],
+    relatedDemos: ["booking", "contact-form", "customer-portal", "seo-scorecard"],
   },
   {
     slug: "professional-services",
@@ -112,12 +116,14 @@ export const industries: Industry[] = [
       "Automated invoicing and billing",
       "Lead capture with consultation booking",
       "Professional, trustworthy web presence",
+      "Google Business Profile setup & local SEO",
     ],
     relatedDemos: [
       "customer-portal",
       "invoice",
       "booking",
       "quote-builder",
+      "seo-scorecard",
     ],
   },
 ];

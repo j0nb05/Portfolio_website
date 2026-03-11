@@ -1,0 +1,352 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import {
+  Plus,
+  Search,
+  Phone,
+  Mail,
+  ChevronRight,
+  Clock,
+  DollarSign,
+  Users,
+  TrendingUp,
+  GripVertical,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { useDemoTheme } from "../_components/DemoThemeProvider";
+
+type PipelineStage = "new" | "contacted" | "quoted" | "won" | "lost";
+
+interface Lead {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  service: string;
+  value: number;
+  stage: PipelineStage;
+  lastContact: string;
+  notes: string;
+}
+
+const stageConfig: Record<PipelineStage, { label: string; color: string; bg: string }> = {
+  new: { label: "New Lead", color: "text-chart-1", bg: "bg-chart-1/10" },
+  contacted: { label: "Contacted", color: "text-chart-4", bg: "bg-chart-4/10" },
+  quoted: { label: "Quoted", color: "text-chart-3", bg: "bg-chart-3/10" },
+  won: { label: "Won", color: "text-chart-2", bg: "bg-chart-2/10" },
+  lost: { label: "Lost", color: "text-destructive", bg: "bg-destructive/10" },
+};
+
+const stages: PipelineStage[] = ["new", "contacted", "quoted", "won", "lost"];
+
+function getMockLeads(services: { name: string; price: number }[]): Lead[] {
+  return [
+    {
+      id: 1,
+      name: "Sarah Chen",
+      email: "sarah@example.com",
+      phone: "(604) 555-0123",
+      service: services[0]?.name || "Service",
+      value: services[0]?.price || 200,
+      stage: "new",
+      lastContact: "Today",
+      notes: "Found us on Google. Needs help ASAP.",
+    },
+    {
+      id: 2,
+      name: "Mike Wilson",
+      email: "mike@example.com",
+      phone: "(778) 555-0456",
+      service: services[1]?.name || "Service",
+      value: services[1]?.price || 300,
+      stage: "contacted",
+      lastContact: "Yesterday",
+      notes: "Called back, scheduled consultation for Friday.",
+    },
+    {
+      id: 3,
+      name: "Priya Patel",
+      email: "priya@example.com",
+      phone: "(604) 555-0789",
+      service: services[2]?.name || "Service",
+      value: (services[2]?.price || 500) * 2,
+      stage: "quoted",
+      lastContact: "2 days ago",
+      notes: "Sent quote #Q-1045. Following up Monday.",
+    },
+    {
+      id: 4,
+      name: "Jordan Lee",
+      email: "jordan@example.com",
+      phone: "(778) 555-0321",
+      service: services[0]?.name || "Service",
+      value: (services[0]?.price || 200) * 3,
+      stage: "won",
+      lastContact: "3 days ago",
+      notes: "Signed contract. Project starts next week.",
+    },
+    {
+      id: 5,
+      name: "Alex Rivera",
+      email: "alex@example.com",
+      phone: "(604) 555-0654",
+      service: services[3]?.name || "Service",
+      value: services[3]?.price || 175,
+      stage: "contacted",
+      lastContact: "1 week ago",
+      notes: "Interested but comparing with other providers.",
+    },
+    {
+      id: 6,
+      name: "Emma Thompson",
+      email: "emma@example.com",
+      phone: "(778) 555-0987",
+      service: services[1]?.name || "Service",
+      value: services[1]?.price || 300,
+      stage: "lost",
+      lastContact: "2 weeks ago",
+      notes: "Went with a cheaper option. Follow up in 3 months.",
+    },
+    {
+      id: 7,
+      name: "David Kim",
+      email: "david@example.com",
+      phone: "(604) 555-0147",
+      service: services[4]?.name || "Service",
+      value: services[4]?.price || 300,
+      stage: "new",
+      lastContact: "Today",
+      notes: "Referred by Jordan Lee.",
+    },
+  ];
+}
+
+export function CRMDemo() {
+  const { labels } = useDemoTheme();
+  const [leads, setLeads] = useState<Lead[]>(() => getMockLeads(labels.services));
+  const [search, setSearch] = useState("");
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [draggedLead, setDraggedLead] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLeads(getMockLeads(labels.services));
+    setSelectedLead(null);
+  }, [labels]);
+
+  function moveLead(id: number, newStage: PipelineStage) {
+    setLeads((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, stage: newStage } : l))
+    );
+    if (selectedLead?.id === id) {
+      setSelectedLead((prev) => (prev ? { ...prev, stage: newStage } : null));
+    }
+  }
+
+  const filtered = search
+    ? leads.filter(
+        (l) =>
+          l.name.toLowerCase().includes(search.toLowerCase()) ||
+          l.service.toLowerCase().includes(search.toLowerCase())
+      )
+    : leads;
+
+  const totalValue = leads.filter((l) => l.stage === "won").reduce((s, l) => s + l.value, 0);
+  const pipelineValue = leads
+    .filter((l) => l.stage !== "won" && l.stage !== "lost")
+    .reduce((s, l) => s + l.value, 0);
+  const conversionRate =
+    leads.length > 0
+      ? Math.round(
+          (leads.filter((l) => l.stage === "won").length /
+            leads.filter((l) => l.stage !== "new").length) *
+            100
+        )
+      : 0;
+
+  return (
+    <div className="p-6 sm:p-8">
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div className="p-3 rounded-lg border bg-card">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <Users className="h-3.5 w-3.5" />
+            Total Leads
+          </div>
+          <p className="text-xl font-bold">{leads.length}</p>
+        </div>
+        <div className="p-3 rounded-lg border bg-card">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <DollarSign className="h-3.5 w-3.5" />
+            Pipeline Value
+          </div>
+          <p className="text-xl font-bold">${pipelineValue.toLocaleString()}</p>
+        </div>
+        <div className="p-3 rounded-lg border bg-card">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <TrendingUp className="h-3.5 w-3.5" />
+            Won Revenue
+          </div>
+          <p className="text-xl font-bold text-chart-2">${totalValue.toLocaleString()}</p>
+        </div>
+        <div className="p-3 rounded-lg border bg-card">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <TrendingUp className="h-3.5 w-3.5" />
+            Win Rate
+          </div>
+          <p className="text-xl font-bold">{conversionRate}%</p>
+        </div>
+      </div>
+
+      {/* Search + Add */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={`Search ${labels.customer.toLowerCase()}s...`}
+            className="pl-9"
+          />
+        </div>
+        <Button size="sm">
+          <Plus className="h-4 w-4 mr-1" />
+          Add Lead
+        </Button>
+      </div>
+
+      <div className="flex gap-6 overflow-x-auto pb-4">
+        {/* Pipeline columns */}
+        <div className="flex gap-3 min-w-0 flex-1">
+          {stages.map((stage) => {
+            const config = stageConfig[stage];
+            const stageLeads = filtered.filter((l) => l.stage === stage);
+            return (
+              <div
+                key={stage}
+                className="flex-1 min-w-[180px]"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (draggedLead !== null) {
+                    moveLead(draggedLead, stage);
+                    setDraggedLead(null);
+                  }
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-semibold ${config.color}`}>
+                      {config.label}
+                    </span>
+                    <Badge variant="secondary" className="text-[10px] h-5 px-1.5">
+                      {stageLeads.length}
+                    </Badge>
+                  </div>
+                </div>
+                <div className="space-y-2 min-h-[120px] p-2 rounded-lg bg-muted/30 border border-dashed border-border/50">
+                  {stageLeads.map((lead) => (
+                    <div
+                      key={lead.id}
+                      draggable
+                      onDragStart={() => setDraggedLead(lead.id)}
+                      onClick={() => setSelectedLead(lead)}
+                      className={`p-3 rounded-lg border bg-card hover:border-primary/30 cursor-pointer transition-all ${
+                        selectedLead?.id === lead.id ? "ring-2 ring-primary/30" : ""
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-1">
+                        <p className="text-sm font-medium leading-tight">
+                          {lead.name}
+                        </p>
+                        <GripVertical className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 cursor-grab" />
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2 truncate">
+                        {lead.service}
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">
+                          ${lead.value.toLocaleString()}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                          <Clock className="h-2.5 w-2.5" />
+                          {lead.lastContact}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Lead detail panel */}
+      {selectedLead && (
+        <>
+          <Separator className="my-6" />
+          <Card>
+            <CardContent className="p-5">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold">{selectedLead.name}</h3>
+                  <Badge className={`${stageConfig[selectedLead.stage].bg} ${stageConfig[selectedLead.stage].color} border-0 mt-1`}>
+                    {stageConfig[selectedLead.stage].label}
+                  </Badge>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-bold">
+                    ${selectedLead.value.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedLead.service}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  {selectedLead.email}
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                  {selectedLead.phone}
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <p className="text-xs text-muted-foreground font-medium mb-1">
+                  Notes
+                </p>
+                <p className="text-sm">{selectedLead.notes}</p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Move to:</span>
+                {stages
+                  .filter((s) => s !== selectedLead.stage)
+                  .map((s) => (
+                    <Button
+                      key={s}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs h-7"
+                      onClick={() => moveLead(selectedLead.id, s)}
+                    >
+                      {stageConfig[s].label}
+                      <ChevronRight className="h-3 w-3 ml-0.5" />
+                    </Button>
+                  ))}
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
